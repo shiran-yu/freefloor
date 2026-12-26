@@ -42,6 +42,11 @@ def text(r):
     return "\n".join(out + [f"  rule     fixed {r['rule_fixed']}; {r['lock']}"])
 
 
+def lines(d):
+    """JSON with one key per line."""
+    return "{" + ",\n ".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in d.items()) + "}"
+
+
 def flips(r, q):
     return r["verdict"].startswith("NO") != q["verdict"].startswith("NO")
 
@@ -64,9 +69,9 @@ def main(argv=None):
             print(f"Wrote {d}/study.toml. Edit the rule, then: freefloor lock {d}"); return 0
         if o.cmd == "lock":
             d = core.lock(core.load(o.study), datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
-            print(json.dumps(d)); return 0
+            print(lines(d)); return 0
         if o.cmd == "pay":
-            print(json.dumps(core.pay(json.loads(pathlib.Path(o.round).read_text(encoding="utf-8"))), indent=1)); return 0
+            print(lines(core.pay(json.loads(pathlib.Path(o.round).read_text(encoding="utf-8"))))); return 0
         res = [core.judge(core.load(s)) for s in o.study]
         if o.cmd == "report":
             pathlib.Path(o.o).write_text(page.html(res), encoding="utf-8"); print(f"Wrote {o.o}"); return 0

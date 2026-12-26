@@ -86,6 +86,6 @@ Read [LIMITS.md](LIMITS.md). Most important: the verdict is only as good as your
 ## Prior work, licences, AI assistance
 
 - Everything here was written during the hackathon (from 23 December 2026). It began as a Track 1 subnet idea; we dropped that idea because of these results.
-- MIT licence. The boards come from [PCBench](https://github.com/PCBench/PCBench), which states no licence, so we publish only board names and outcomes, never board files. Some circuits come from [QASMBench](https://github.com/pnnl/QASMBench); we publish names and gate counts.
+- MIT licence. The boards come from [PCBench](https://github.com/PCBench/PCBench), which is MIT-licensed. Its boards were collected from other people's projects, so we publish only board names and outcomes, never board files. Some circuits come from [QASMBench](https://github.com/pnnl/QASMBench); we publish names and gate counts.
 - Tools measured, not included: [Freerouting](https://github.com/freerouting/freerouting) 2.6.0, [KiCadRoutingTools](https://github.com/drandyhaas/KiCadRoutingTools), KiCad 9.0.9, Qiskit 2.6.3, tket 2.18.6, PyZX 0.10.9, quspect 0.6.4.
 - One person entered. The code, the studies and the text were made largely by an AI coding agent (Claude Code) working on that person's instructions. The video uses a synthetic voice.

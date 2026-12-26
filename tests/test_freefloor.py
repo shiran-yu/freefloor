@@ -125,7 +125,9 @@ class Shipped(unittest.TestCase):
             self.assertEqual(cli.main(["init", d + "/new"]), 0); self.assertEqual(cli.main(["lock", d + "/new"]), 0)
             self.assertEqual(cli.main(["check", d + "/new"]), 2)
             self.assertEqual(cli.main(["report", str(ROOT / "studies/boards-ground-cap"), "-o", d + "/r.html"]), 0)
+        with contextlib.redirect_stdout(io.StringIO()) as pay:
             self.assertEqual(cli.main(["pay", str(ROOT / "examples/round.json")]), 0)
+        self.assertEqual(json.loads(pay.getvalue())["weights"], [20479, 10922, 34134])
         self.assertNotIn("Traceback", out.getvalue())
 
 
