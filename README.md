@@ -94,7 +94,7 @@ freefloor pay examples/round.json   # {"uids": [7, 9, 0], "weights": [20479, 109
 
 `better` is "lower" and `min_gain` is 0 if you leave them out. Each task has a `size` (its share of the reward), a `floor` (the best free value, or `null` if no free tool finishes it) and `entries` with `uid`, `ok` and `value`. List entries in the order they were sealed: a tie goes to the first, so a copy earns nothing.
 
-The lists go straight into `SetWeights` of the Bittensor SDK. [`examples/localnet.py`](examples/localnet.py) does that on a local chain with SDK 11.3.17: it creates a subnet, registers three miners, sends the weights and reads them back. [Our run](docs/localnet.txt) ends with the same shares on chain. We have not used it on testnet or mainnet. Whether the owner's share is burned depends on your subnet's settings.
+The lists go straight into `SetWeights` of the Bittensor SDK. [`examples/localnet.py`](examples/localnet.py) does that on a local chain with SDK 11.3.17: it creates a subnet, registers three miners, sends the weights and reads them back. [Our run](docs/localnet.txt) ends with the same shares on chain; the file says how to start the chain. We have not used it on testnet or mainnet. Whether the owner's share is burned depends on your subnet's settings.
 
 ## Limits
 

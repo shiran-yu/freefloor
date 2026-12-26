@@ -1,12 +1,12 @@
 $ python examples/localnet.py      # 26 December 2026, one local node, bittensor 11.3.17
-RegisterSubnet    Alice    ok  Subnet 7 registered.
+RegisterSubnet    Alice    ok  Subnet 2 registered.
 SetHyperparameter Alice    ok  Success
 PowRegister       Bob      ok  Success
 PowRegister       Charlie  ok  Success
 PowRegister       Dave     ok  Success
 StartCall         Alice    ok  Success
 AddStake          Alice    ok  Success
-subnet 7 miners {'Bob': 1, 'Charlie': 2, 'Dave': 3}
+subnet 2 miners {'Bob': 1, 'Charlie': 2, 'Dave': 3}
 freefloor {'uids': [1, 2, 0], 'weights': [20479, 10922, 34134], 'why': [('board-1', 1, 'paid'), ('board-2', 2, 'paid'), ('board-3', None, 'does not beat the free floor')]}
 SetWeights        Alice    ok  Success
 on chain  {1: 39318, 2: 20970, 0: 65535}

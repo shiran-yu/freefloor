@@ -1,6 +1,12 @@
 """Send a Freefloor round to a local Bittensor chain and read the weights back.
 
-Needs `pip install bittensor` and a local chain with fast blocks. It uses the public development keys (//Alice and so on)
+Needs `pip install bittensor` and a local chain with fast blocks. We ran the program /target/fast-runtime/release/node-subtensor
+from the official image ghcr.io/opentensor/subtensor-localnet (pulled 23 December 2026) directly, not through Docker, as one node of about 0.7 GB:
+
+    node-subtensor --chain dev --one --validator --force-authoring --base-path /tmp/dev --rpc-port 9944 \\
+        --unsafe-force-node-key-generation
+
+Wait until its log says "Imported #1", then run this file; it takes about a minute. It uses the public development keys (//Alice and so on)
 and never opens a wallet file. The address is fixed on purpose: do not point it at a real network.
 """
 import sys, time, types
