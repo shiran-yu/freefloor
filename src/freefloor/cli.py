@@ -15,13 +15,13 @@ TEMPLATE = {"score": HEAD.format(kind="score", question="Do challengers beat the
 # controls = { "free-tool-a-10x-time" = "free-tool-a" }   # is the gain only more compute?
 
 [rule]
-fixed = "before any result"
+fixed = "say when, for example: before any result"
 min_gain = 0.10       # mean saving below the free floor, also without the best task
 min_share = 0.5       # share of tasks that save min_gain or more
 ''', "finish": HEAD.format(kind="finish", question="How many tasks can no free tool finish?", extra="") + '''challengers = ["my-miner"]                # leave out, with min_solved_share, to count only the open tasks
 
 [rule]
-fixed = "before any result"
+fixed = "say when, for example: before any result"
 min_open = 10             # tasks that every free tool fails
 min_open_share = 0.3333   # share of all tasks that is
 min_solved_share = 0.3333 # share of those open tasks that a challenger must finish
@@ -38,6 +38,8 @@ def text(r):
         out.append(f"  {'pass' if c['ok'] else 'FAIL'}  {c['name']}: {num(c['value'], c['fmt'])}  (needs {num(c['need'], c['fmt'])})")
     if r["kind"] == "finish" and r["tasks"] < r["planned"]:
         out.append(f"  bound    at most {r['most_open']} tasks can end up open")
+    if "better" in r:
+        out.append(f"  tasks    better {r['better']}, equal {r['equal']}, worse {r['worse']}; equal and worse count as 0, because a buyer keeps the free result")
     if r.get("no_floor"):
         out.append(f"  note     no free tool finishes {len(r['no_floor'])} tasks; they are left out of the savings (use kind = \"finish\" to judge them)")
     if r.get("interval"):
@@ -46,7 +48,9 @@ def text(r):
         v = num(q["value"], r["checks"][0]["fmt"])
         out.append(f"  without  {x}: {v} -> {q['verdict']}{'   <- would flip the verdict' if flips(r, q) else ''}")
     for c, d in r["controls"].items():
-        out.append(f"  control  {c} adds {num(d['extra'], 'n' if r['kind'] == 'finish' else '%')} over {d['base']} on {d['tasks']} tasks")
+        out.append(f"  control  {c}: not run yet" if not d["tasks"] else f"  control  {c} adds {num(d['extra'], 'n' if r['kind'] == 'finish' else '%')} over {d['base']} on {d['tasks']} tasks")
+    if r["skipped"]:
+        out.append(f"  skipped  {len(r['skipped'])} partly run: {', '.join(r['skipped'][:5])}{' ...' * (len(r['skipped']) > 5)} (a required solver has no line)")
     return "\n".join(out + [f"  rule     fixed {r['rule_fixed']}; {r['lock']}"])
 
 
@@ -80,16 +84,20 @@ def main(argv=None):
             d.mkdir(parents=True, exist_ok=True); (d / "study.toml").write_text(TEMPLATE[o.kind], encoding="utf-8"); (d / "results.jsonl").touch()
             print(f"Wrote {d}/study.toml. Edit the rule, then: freefloor lock {d}"); return 0
         if o.cmd == "lock":
-            d = core.lock(core.load(o.study), datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
-            print(lines(d)); return 0
+            cfg = core.load(o.study)
+            d = core.lock(cfg, datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+            print(lines(d))
+            if d["rows_at_lock"]:
+                print(f"note: {d['rows_at_lock']} results were on file already, and every check will say so", file=sys.stderr)
+            return 0
         if o.cmd == "pay":
             print(lines(core.pay(json.loads(pathlib.Path(o.round).read_text(encoding="utf-8"))))); return 0
         res = [core.judge(core.load(s)) for s in o.study]
         if o.cmd == "report":
-            pathlib.Path(o.o).write_text(page.html(res), encoding="utf-8"); print(f"Wrote {o.o}"); return 0
+            pathlib.Path(o.o).write_text(page.html(res), encoding="utf-8"); print(f"Wrote {o.o}"); return 2 * any(map(broken, res))
         print(json.dumps(res, indent=1) if o.json else "\n\n".join(map(text, res)))
         if any(broken(r) for r in res):
             raise core.StudyError("a rule was changed after it was locked, so its verdict does not count")
         return max((EXIT[r["verdict"]] for r in res), key=[0, 3, 1].index)
-    except (OSError, KeyError, ValueError, TypeError, AttributeError) as e:   # exit code 1 must always mean NO ROOM
-        print(f"error: {e}" if isinstance(e, (OSError, ValueError)) else f"error: bad input: {e!r}", file=sys.stderr); return 2
+    except Exception as e:   # exit code 1 must always mean NO ROOM
+        print(f"error: {e}" if isinstance(e, (OSError, ValueError)) and str(e) else f"error: bad input: {e!r}", file=sys.stderr); return 2

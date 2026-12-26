@@ -74,6 +74,45 @@ class Score(unittest.TestCase):
         self.assertEqual(core.judge(core.load(d))["tasks"], 1)
 
 
+    def test_ten_percent_more_is_ten_percent_when_higher_is_better(self):
+        r = score([(100, 90, 110)] * 6, better="higher"); self.assertEqual(r["verdict"], core.ROOM)
+        self.assertAlmostEqual(r["checks"][0]["value"], .1)
+
+    def test_losses_count_as_zero_and_are_shown(self):
+        r = score([(100, 100, 50), (100, 100, 100), (100, 100, 400), (100, 100, None)])
+        self.assertEqual((r["better"], r["equal"], r["worse"]), (1, 1, 2)); self.assertAlmostEqual(r["checks"][0]["value"], 1 - .5 ** .25)
+
+    def test_room_needs_a_free_result_on_most_tasks(self):
+        with self.assertRaisesRegex(core.StudyError, "only 2 of 8"):
+            score([(100, 100, 80)] * 2 + [(None, None, None)] * 6)
+
+    def test_partly_run_tasks_are_named(self):
+        d = study(SCORE.format(planned=3, better="lower"), [(t, s, True, 10) for t in "xy" for s in "abc"] + [("z", "a", True, 1)])
+        self.assertEqual(core.judge(core.load(d))["skipped"], ["z"]); self.assertIn("1 partly run: z", cli.text(core.judge(core.load(d))))
+
+
+class Early(unittest.TestCase):
+    def test_final_verdict_survives_any_completion(self):
+        """Random studies of both kinds: tasks arrive in order, one free tool may be optional and late."""
+        rng = random.Random(3); early = 0
+        for _ in range(500):
+            n, kind = rng.randint(2, 6), rng.choice(["finish", "score"]); better = rng.choice(["lower", "higher"])
+            toml = FINISH.format(planned=n, open=rng.randint(1, n), share=rng.choice([0.0, .3, .5]), solved=rng.choice([0.0, .34, .5])) if kind == "finish" else SCORE.format(planned=n, better=better)
+            if rng.random() < .4:
+                toml = toml.replace("[rule]", 'optional=["b"]\n[rule]')
+            rows = [(f"t{i}", s, rng.random() < (.4 if kind == "finish" else .9), rng.choice([80, 90, 100, 110])) for i in range(n) for s in "abc"]
+            late = lambda i, row: i // 3 + rng.choice([0, 0, 2, n]) * ("optional" in toml and row[1] == "b")
+            rows = [x for _, _, x in sorted((late(i, x), i, x) for i, x in enumerate(rows))]; cut = rng.randint(1, len(rows) - 1)
+            try:
+                first = core.judge(core.load(study(toml, rows[:cut])))["verdict"]
+            except core.StudyError:
+                continue
+            if first in (core.ROOM, core.NO_ROOM) and len({t for t, *_ in rows[:cut]}) < n:
+                early += 1
+                self.assertEqual(first, core.judge(core.load(study(toml, rows)))["verdict"], (toml, rows, cut))
+        self.assertGreater(early, 50)
+
+
 class Input(unittest.TestCase):
     def bad(self, rows, toml=SCORE.format(planned=2, better="lower")):
         with self.assertRaises(core.StudyError):
@@ -81,11 +120,11 @@ class Input(unittest.TestCase):
 
     def test_bad_rows_are_refused(self):
         self.bad([("t", "unknown", True, 1)]); self.bad([("t", "a", True, 1)] * 2); self.bad([("t", "a", True, -1)]); self.bad([("t", "a", True, 10 ** 400)]); self.bad([("t", "a", True, 1e-320)])
-        self.bad([("t", "a", True, float("nan"))]); self.bad([("t", "a", "yes", 1)]); self.bad([])
+        self.bad([("t", "a", True, float("nan"))]); self.bad([("t", "a", "yes", 1)]); self.bad([(None, "a", True, 1)]); self.bad([(1, "a", True, 1)]); self.bad([])
 
     def test_bad_rules_are_refused(self):
         good = SCORE.format(planned=2, better="lower"); rows = [("t", s, True, 1) for s in "abc"]
-        for old, new in (("0.1", "10"), ('"lower"', '"low"'), ("[rule]", 'controls={x="nope"}\n[rule]'), ("min_share", "min_shares"), ('["c"]', '["a"]'), ('"score"', '"scor"'), ("0.1", "0"), ("0.1", "nan"), ("0.1", "true"), ("planned=2", "planned=true"), ('["a","b"]', '["a","a"]'), ("[rule]", 'optional=["a","b"]\n[rule]')):
+        for old, new in (("0.1", "10"), ('"lower"', '"low"'), ("[rule]", 'controls={x="nope"}\n[rule]'), ("min_share", "min_shares"), ('["c"]', '["a"]'), ('"score"', '"scor"'), ("0.1", "0"), ("0.1", "nan"), ("0.1", "true"), ("planned=2", "planned=true"), ('better="lower"', 'beter="lower"'), ("[solvers]", 'tasks=["t"]\n[solvers]'), ("min_share=0.5", 'min_share=0.5\nbetter="higher"'), ("min_share=0.5", "min_share=0.5\nfixed=2026-12-25"), ('free=["a","b"]', 'free="a"'), ('title="t"', 'title="t"\nnotes="hello"'), ('["a","b"]', '["a","a"]'), ("[rule]", 'optional=["a","b"]\n[rule]')):
             self.assertIn(old, good); self.bad(rows, good.replace(old, new))
 
     def test_bad_finish_rules_are_refused(self):
@@ -106,7 +145,7 @@ class Lock(unittest.TestCase):
         self.assertIn("BROKEN", core.judge(core.load(d))["lock"])
         self.assertIn("does not count", page.html([core.judge(core.load(d))]))
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-            self.assertEqual(cli.main(["check", str(d)]), 2)
+            self.assertEqual(cli.main(["check", str(d)]), 2); self.assertEqual(cli.main(["report", str(d), "-o", str(d / "r.html")]), 2)
         with self.assertRaises(core.StudyError):
             core.lock(core.load(d), "later")
 
@@ -144,7 +183,7 @@ class Pay(unittest.TestCase):
     def test_bad_rounds_are_refused(self):
         t = self.task(100, (1, True, 50)); ok = dict(owner_uid=0, tasks=[t]); e = t["entries"][0]
         self.assertEqual(core.pay(ok)["uids"], [1, 0])
-        for bad in ([], {}, dict(ok, better="Lower"), dict(ok, min_gain=2), dict(ok, tasks=[]), dict(ok, tasks=[t, t]), dict(ok, tasks=[dict(t, floor=0)]), dict(ok, tasks=[dict(t, size=1.5)]),
+        for bad in ([], {}, dict(ok, better="Lower"), dict(ok, beter="higher"), dict(ok, min_gian=.1), dict(ok, tasks=[dict(t, flor=1)]), dict(ok, min_gain=2), dict(ok, tasks=[]), dict(ok, tasks=[t, t]), dict(ok, tasks=[dict(t, floor=0)]), dict(ok, tasks=[dict(t, size=1.5)]),
                     *(dict(ok, tasks=[dict(t, entries=[dict(e, **x)])]) for x in (dict(ok="false"), dict(value=float("nan")), dict(value="50"), dict(value=-1), dict(uid=-1), dict(uid=70000), dict(uid=0), dict(value=10 ** 400)))):
             with self.assertRaises(core.StudyError, msg=bad):
                 core.pay(bad)
@@ -162,6 +201,8 @@ class Shipped(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             self.assertEqual(cli.main(["check", str(ROOT / "studies/quantum-fair")]), 1)
             self.assertEqual(cli.main(["check", d]), 2)
+            deep = study(SCORE.format(planned=2, better="lower"), []); (deep / "results.jsonl").write_text("[" * 200000)
+            self.assertEqual(cli.main(["check", str(deep)]), 2)
             self.assertEqual(cli.main(["init", d + "/open", "--kind", "finish"]), 0); self.assertEqual(cli.main(["lock", d + "/open"]), 0)
             self.assertEqual(cli.main(["init", d + "/new"]), 0); self.assertEqual(cli.main(["lock", d + "/new"]), 0)
             self.assertEqual(cli.main(["check", d + "/new"]), 2)

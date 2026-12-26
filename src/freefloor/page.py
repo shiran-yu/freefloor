@@ -35,10 +35,15 @@ def chart(r):
 def section(r):
     checks = "".join(f"<tr><td>{e(c['name'])}</td><td>{num(c['value'], c['fmt'])}</td><td>{num(c['need'], c['fmt'])}</td><td>{'pass' if c['ok'] else 'fail'}</td></tr>" for c in r["checks"])
     tools = "".join(f"<tr><td>without {e(x)}</td><td>{num(q['value'], r['checks'][0]['fmt'])}</td><td></td><td>{q['verdict']}</td></tr>" for x, q in r["if_forgotten"].items())
-    ctl = "".join(f"<li>Control: {e(c)} adds {num(d['extra'], 'n' if r['kind'] == 'finish' else '%')} over {e(d['base'])} on {d['tasks']} tasks.</li>" for c, d in r["controls"].items())
+    fmt = "n" if r["kind"] == "finish" else "%"
+    ctl = "".join(f"<li>Control {e(c)}: " + (f"adds {num(d['extra'], fmt)} over {e(d['base'])} on {d['tasks']} tasks" if d["tasks"] else "not run yet") + ".</li>" for c, d in r["controls"].items())
     failed = "; ".join(f"{c['name']} is {num(c['value'], c['fmt'])}, needs {num(c['need'], c['fmt'])}" for c in r["checks"] if not c["ok"])
     flip = [x for x, q in r["if_forgotten"].items() if q["verdict"].startswith("NO") != r["verdict"].startswith("NO")]
     lesson = f"<p>Forget {' or '.join(map(e, flip))} and the verdict flips.</p>" if flip else ""
+    if "better" in r:
+        lesson += f"<p class=n>Challengers are better on {r['better']} tasks, equal on {r['equal']}, worse on {r['worse']}. Equal and worse count as 0, because a buyer keeps the free result.</p>"
+    if r["skipped"]:
+        lesson += f"<p class=n>Not counted, because only partly run: {len(r['skipped'])}.</p>"
     if r.get("interval"):
         lesson += f"<p class=n>95 % bootstrap range over tasks: {r['interval'][0]:.1%} to {r['interval'][1]:.1%}.</p>"
     if r.get("no_floor"):
@@ -52,5 +57,5 @@ def section(r):
 
 def html(results):
     return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Freefloor report</title>'
-            f"<style>{CSS}</style></head><body><h1>Is there room for miners above the free tools?</h1><p class=q>A subnet can only pay for what a free tool does not already give. Each study below compares challengers with every free tool we know, by a written rule.</p>"
+            f"<style>{CSS}</style></head><body><h1>Is there room for miners above the free tools?</h1><p class=q>A subnet can only pay for what a free tool does not already give. Each study below compares challengers with every free tool on its list, by a written rule.</p>"
             f"{''.join(map(section, results))}</body></html>\n")

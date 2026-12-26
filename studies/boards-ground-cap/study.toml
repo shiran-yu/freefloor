@@ -5,6 +5,7 @@ planned = 21
 notes = [
   "Contract: clean in KiCad 9.0.9, and signal track on the ground layer at most 20 % of the shortest wiring length. The human layout of every board breaks the cap.",
   "'told' means the same free router with one setting: track on the ground layer costs 8 times as much. No other cost was tried.",
+  "After the first 5 boards we ran kicad-routing-tools-told again with its flag --escalation board, because without it the router broke board minimums. The older runs are not counted.",
   "Each result is the better of the router's output and that output after the clean-up script.",
   "Stopped early: with the boards left, the rule could not be met any more.",
 ]

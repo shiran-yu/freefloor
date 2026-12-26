@@ -19,65 +19,61 @@ This study counts the boards that no free router can finish.
 Our rule asked for at least 10.
 
 6
-00:00:21,700 --> 00:00:22,640
+00:00:21,700 --> 00:00:22,630
 Four are open.
 
 7
-00:00:22,640 --> 00:00:26,410
+00:00:22,630 --> 00:00:26,360
 Even if every board left to run fails, that makes eight.
 
 8
-00:00:26,410 --> 00:00:28,030
-So the verdict is final:
+00:00:26,360 --> 00:00:28,560
+So the verdict is final: no room.
 
 9
-00:00:28,030 --> 00:00:28,560
-no room.
-
-10
-00:00:30,900 --> 00:00:32,330
+00:00:30,900 --> 00:00:32,440
 Now look at the long bar.
 
-11
-00:00:32,330 --> 00:00:35,870
+10
+00:00:32,440 --> 00:00:36,240
 Without one setting of a free router, 12 boards look open.
 
-12
-00:00:35,870 --> 00:00:37,640
-We would have started building.
+11
+00:00:36,240 --> 00:00:38,150
+Our rule would have said: room.
 
-13
-00:00:39,900 --> 00:00:42,040
+12
+00:00:39,900 --> 00:00:41,990
 Quantum circuits were a close call.
 
-14
-00:00:42,040 --> 00:00:44,920
-Our own compiler saved almost 13%.
+13
+00:00:41,990 --> 00:00:45,920
+Our solvers added almost 13% on top of the free ones.
 
-15
-00:00:44,920 --> 00:00:49,880
+14
+00:00:45,920 --> 00:00:50,750
 Then we found a free compiler we had missed, and 2.5% was left.
 
-16
+15
 00:00:52,500 --> 00:00:58,570
 For your own idea, list every free tool, write down the bar, and lock it before you have results.
 
-17
+16
 00:01:00,700 --> 00:01:03,920
 If there is room, the same floor becomes the pay rule.
 
-18
+17
 00:01:03,920 --> 00:01:06,890
 Only entries that beat the free tools earn weight.
 
-19
+18
 00:01:09,100 --> 00:01:12,090
 Freefloor cannot find a tool you forget to list.
 
-20
+19
 00:01:12,090 --> 00:01:13,960
 It needs no TAO and no wallet.
 
-21
+20
 00:01:13,960 --> 00:01:18,320
 Our own studies come with it, including the ones that told us to stop.
