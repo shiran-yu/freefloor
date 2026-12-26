@@ -1,0 +1,10 @@
+{
+  "owner_uid": 0,
+  "better": "lower",
+  "min_gain": 0.03,
+  "tasks": [
+    {"task": "board-1", "size": 120, "floor": null,  "entries": [{"uid": 7, "ok": true, "value": 852.0}, {"uid": 9, "ok": false, "value": 836.5}]},
+    {"task": "board-2", "size": 64,  "floor": 410.0, "entries": [{"uid": 7, "ok": true, "value": 408.0}, {"uid": 9, "ok": true, "value": 371.0}]},
+    {"task": "board-3", "size": 200, "floor": 990.0, "entries": [{"uid": 5, "ok": true, "value": 990.0}]}
+  ]
+}

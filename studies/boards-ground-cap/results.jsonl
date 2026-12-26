@@ -1,0 +1,69 @@
+{"task": "ATmega32_ExploreUltraAvrDevKit_40pin_AVRMCU", "solver": "freerouting", "ok": false, "pads": 125, "result": "4 starved_thermal", "seconds": 2.5, "ground_share": 0.811}
+{"task": "ATmega32_ExploreUltraAvrDevKit_40pin_AVRMCU", "solver": "freerouting-told", "ok": true, "pads": 125, "result": "clean", "seconds": 2.9, "ground_share": 0.086}
+{"task": "ATmega32_ExploreUltraAvrDevKit_40pin_AVRMCU", "solver": "kicad-routing-tools", "ok": false, "pads": 125, "result": "8 unconnected, 5 starved_thermal", "seconds": 9.4, "ground_share": 0.217}
+{"task": "ATmega32_ExploreUltraAvrDevKit_40pin_AVRMCU", "solver": "kicad-routing-tools-told", "ok": false, "pads": 125, "result": "13 unconnected, 1 starved_thermal", "seconds": 5.2, "ground_share": 0.126}
+{"task": "ESP8266-MQTT-battery-monitor-hw_battery-monitor", "solver": "freerouting", "ok": false, "pads": 136, "result": "1 unconnected, 1 starved_thermal", "seconds": 14.4, "ground_share": 0.259}
+{"task": "ESP8266-MQTT-battery-monitor-hw_battery-monitor", "solver": "freerouting-told", "ok": false, "pads": 136, "result": "1 unconnected, 1 starved_thermal", "seconds": 2.1, "ground_share": 0.133}
+{"task": "ESP8266-MQTT-battery-monitor-hw_battery-monitor", "solver": "kicad-routing-tools", "ok": false, "pads": 136, "result": "2 unconnected", "seconds": 19.3, "ground_share": 0.219}
+{"task": "ESP8266-MQTT-battery-monitor-hw_battery-monitor", "solver": "kicad-routing-tools-told", "ok": true, "pads": 136, "result": "clean", "seconds": 4.5, "ground_share": 0.141}
+{"task": "Electronics-MainBoard_MainBoard", "solver": "freerouting", "ok": false, "pads": 406, "result": "clean", "seconds": 12.2, "ground_share": 0.494}
+{"task": "Electronics-MainBoard_MainBoard", "solver": "freerouting-told", "ok": true, "pads": 406, "result": "clean", "seconds": 44.8, "ground_share": 0.059}
+{"task": "Electronics-MainBoard_MainBoard", "solver": "kicad-routing-tools", "ok": false, "pads": 406, "result": "clean", "seconds": 79.9, "ground_share": 0.246}
+{"task": "Electronics-MainBoard_MainBoard", "solver": "kicad-routing-tools-told", "ok": false, "pads": 406, "result": "2 unconnected", "seconds": 42.4, "ground_share": 0.148}
+{"task": "Hardware_Playground_nrf52832_uno", "solver": "freerouting", "ok": false, "pads": 168, "result": "1 starved_thermal", "seconds": 41.6, "ground_share": 0.694}
+{"task": "Hardware_Playground_nrf52832_uno", "solver": "freerouting-told", "ok": false, "pads": 168, "result": "8 starved_thermal", "seconds": 66.2, "ground_share": 0.307}
+{"task": "Hardware_Playground_nrf52832_uno", "solver": "kicad-routing-tools", "ok": false, "pads": 168, "result": "2 unconnected, 1 starved_thermal", "seconds": 22.9, "ground_share": 0.457}
+{"task": "Hardware_Playground_nrf52832_uno", "solver": "kicad-routing-tools-told", "ok": false, "pads": 168, "result": "1 unconnected, 3 starved_thermal", "seconds": 10.6, "ground_share": 0.431}
+{"task": "HellScribe_HellScribe", "solver": "freerouting", "ok": false, "pads": 139, "result": "clean", "seconds": 21.9, "ground_share": 0.422}
+{"task": "HellScribe_HellScribe", "solver": "freerouting-told", "ok": true, "pads": 139, "result": "clean", "seconds": 5.2, "ground_share": 0.07}
+{"task": "HellScribe_HellScribe", "solver": "kicad-routing-tools", "ok": false, "pads": 139, "result": "clean", "seconds": 13.8, "ground_share": 0.235}
+{"task": "HellScribe_HellScribe", "solver": "kicad-routing-tools-told", "ok": false, "pads": 139, "result": "clean", "seconds": 8.4, "ground_share": 0.208}
+{"task": "ID-FIX_scanConnect", "solver": "freerouting", "ok": false, "pads": 24, "result": "clean", "seconds": 0.4, "ground_share": 1.055}
+{"task": "ID-FIX_scanConnect", "solver": "freerouting-told", "ok": true, "pads": 24, "result": "clean", "seconds": 0.4, "ground_share": 0.0}
+{"task": "ID-FIX_scanConnect", "solver": "kicad-routing-tools", "ok": true, "pads": 24, "result": "clean", "seconds": 3.6, "ground_share": 0.0}
+{"task": "ID-FIX_scanConnect", "solver": "kicad-routing-tools-told", "ok": true, "pads": 24, "result": "clean", "seconds": 1.3, "ground_share": 0.0}
+{"task": "JLink-SWD_JLink-SWD", "solver": "freerouting", "ok": false, "pads": 66, "result": "1 starved_thermal", "seconds": 2.1, "ground_share": 0.434}
+{"task": "JLink-SWD_JLink-SWD", "solver": "freerouting-told", "ok": false, "pads": 66, "result": "1 starved_thermal", "seconds": 2.7, "ground_share": 0.209}
+{"task": "JLink-SWD_JLink-SWD", "solver": "kicad-routing-tools", "ok": false, "pads": 66, "result": "1 starved_thermal", "seconds": 6.7, "ground_share": 0.598}
+{"task": "JLink-SWD_JLink-SWD", "solver": "kicad-routing-tools-told", "ok": false, "pads": 66, "result": "3 unconnected, 2 starved_thermal", "seconds": 2.9, "ground_share": 0.265}
+{"task": "MAPone_MAPone", "solver": "freerouting", "ok": false, "pads": 132, "result": "6 starved_thermal", "seconds": 7.6, "ground_share": 0.443}
+{"task": "MAPone_MAPone", "solver": "freerouting-told", "ok": true, "pads": 132, "result": "clean", "seconds": 16.3, "ground_share": 0.196}
+{"task": "MAPone_MAPone", "solver": "kicad-routing-tools", "ok": false, "pads": 132, "result": "1 clearance, 9 starved_thermal", "seconds": 9.7, "ground_share": 0.746}
+{"task": "MAPone_MAPone", "solver": "kicad-routing-tools-told", "ok": false, "pads": 132, "result": "1 unconnected, 6 starved_thermal", "seconds": 7.9, "ground_share": 0.357}
+{"task": "RFM69HCW_ATSHA204A_Breakout_RFM69HCW_ATSHA204A_Breakout", "solver": "freerouting", "ok": true, "pads": 48, "result": "clean", "seconds": 0.8, "ground_share": 0.068}
+{"task": "RFM69HCW_ATSHA204A_Breakout_RFM69HCW_ATSHA204A_Breakout", "solver": "freerouting-told", "ok": true, "pads": 48, "result": "clean", "seconds": 0.5, "ground_share": 0.0}
+{"task": "RFM69HCW_ATSHA204A_Breakout_RFM69HCW_ATSHA204A_Breakout", "solver": "kicad-routing-tools", "ok": true, "pads": 48, "result": "clean", "seconds": 4.2, "ground_share": 0.0}
+{"task": "RFM69HCW_ATSHA204A_Breakout_RFM69HCW_ATSHA204A_Breakout", "solver": "kicad-routing-tools-told", "ok": true, "pads": 48, "result": "clean", "seconds": 1.9, "ground_share": 0.117}
+{"task": "cnlohr_wiflier", "solver": "freerouting", "ok": false, "pads": 207, "result": "1 unconnected", "seconds": 118.8, "ground_share": 0.734}
+{"task": "cnlohr_wiflier_B", "solver": "freerouting", "ok": false, "pads": 216, "result": "clean", "seconds": 72.1, "ground_share": 0.543}
+{"task": "cnlohr_wiflier_B", "solver": "freerouting-told", "ok": false, "pads": 216, "result": "4 unconnected", "seconds": 180.6, "ground_share": 0.37}
+{"task": "cnlohr_wiflier_B", "solver": "kicad-routing-tools", "ok": false, "pads": 216, "result": "2 unconnected", "seconds": 105.9, "ground_share": 0.477}
+{"task": "cnlohr_wiflier_B", "solver": "kicad-routing-tools-told", "ok": false, "pads": 216, "result": "12 unconnected", "seconds": 62.2, "ground_share": 0.317}
+{"task": "fan_controller_fan_controller", "solver": "freerouting", "ok": false, "pads": 169, "result": "clean", "seconds": 10.9, "ground_share": 0.222}
+{"task": "fan_controller_fan_controller", "solver": "freerouting-told", "ok": true, "pads": 169, "result": "clean", "seconds": 2.0, "ground_share": 0.013}
+{"task": "fan_controller_fan_controller", "solver": "kicad-routing-tools", "ok": false, "pads": 169, "result": "12 unconnected", "seconds": 10.1, "ground_share": 0.376}
+{"task": "fan_controller_fan_controller", "solver": "kicad-routing-tools-told", "ok": false, "pads": 169, "result": "5 unconnected", "seconds": 6.1, "ground_share": 0.11}
+{"task": "kitspace_dynamixel_shield", "solver": "freerouting", "ok": false, "pads": 114, "result": "clean", "seconds": 4.4, "ground_share": 0.531}
+{"task": "kitspace_dynamixel_shield", "solver": "freerouting-told", "ok": true, "pads": 114, "result": "clean", "seconds": 5.0, "ground_share": 0.085}
+{"task": "kitspace_dynamixel_shield", "solver": "kicad-routing-tools", "ok": false, "pads": 114, "result": "1 starved_thermal", "seconds": 13.5, "ground_share": 0.208}
+{"task": "kitspace_dynamixel_shield", "solver": "kicad-routing-tools-told", "ok": false, "pads": 114, "result": "1 unconnected, 1 clearance, 1 starved_thermal", "seconds": 10.2, "ground_share": 0.167}
+{"task": "kitspace_ss_relay", "solver": "freerouting", "ok": false, "pads": 112, "result": "clean", "seconds": 4.6, "ground_share": 0.423}
+{"task": "kitspace_ss_relay", "solver": "freerouting-told", "ok": true, "pads": 112, "result": "clean", "seconds": 0.8, "ground_share": 0.018}
+{"task": "kitspace_ss_relay", "solver": "kicad-routing-tools", "ok": true, "pads": 112, "result": "clean", "seconds": 8.5, "ground_share": 0.082}
+{"task": "kitspace_ss_relay", "solver": "kicad-routing-tools-told", "ok": true, "pads": 112, "result": "clean", "seconds": 5.1, "ground_share": 0.081}
+{"task": "klangorium_logic_noise_playground", "solver": "freerouting", "ok": false, "pads": 611, "result": "3 starved_thermal", "seconds": 4.5, "ground_share": 0.696}
+{"task": "klangorium_logic_noise_playground", "solver": "freerouting-told", "ok": true, "pads": 611, "result": "clean", "seconds": 7.5, "ground_share": 0.057}
+{"task": "klangorium_logic_noise_playground", "solver": "kicad-routing-tools", "ok": false, "pads": 611, "result": "21 unconnected, 6 starved_thermal", "seconds": 30.0, "ground_share": 0.28}
+{"task": "klangorium_logic_noise_playground", "solver": "kicad-routing-tools-told", "ok": false, "pads": 611, "result": "26 unconnected, 2 starved_thermal", "seconds": 23.7, "ground_share": 0.122}
+{"task": "makerspace-emonth_resistor_board", "solver": "freerouting", "ok": false, "pads": 76, "result": "clean", "seconds": 0.8, "ground_share": 0.62}
+{"task": "makerspace-emonth_resistor_board", "solver": "freerouting-told", "ok": true, "pads": 76, "result": "clean", "seconds": 6.3, "ground_share": 0.012}
+{"task": "makerspace-emonth_resistor_board", "solver": "kicad-routing-tools", "ok": true, "pads": 76, "result": "clean", "seconds": 8.8, "ground_share": 0.066}
+{"task": "makerspace-emonth_resistor_board", "solver": "kicad-routing-tools-told", "ok": true, "pads": 76, "result": "clean", "seconds": 3.5, "ground_share": 0.061}
+{"task": "raspberry-pi-rfm69_rfm69-rpi", "solver": "freerouting", "ok": false, "pads": 170, "result": "7 starved_thermal", "seconds": 7.6, "ground_share": 0.589}
+{"task": "raspberry-pi-rfm69_rfm69-rpi", "solver": "freerouting-told", "ok": true, "pads": 170, "result": "clean", "seconds": 10.3, "ground_share": 0.154}
+{"task": "raspberry-pi-rfm69_rfm69-rpi", "solver": "kicad-routing-tools", "ok": false, "pads": 170, "result": "1 unconnected, 10 starved_thermal", "seconds": 16.8, "ground_share": 0.603}
+{"task": "raspberry-pi-rfm69_rfm69-rpi", "solver": "kicad-routing-tools-told", "ok": false, "pads": 170, "result": "4 unconnected, 5 starved_thermal", "seconds": 24.2, "ground_share": 0.368}
+{"task": "timecircuits-hardware_BTTF-TimeCircuits", "solver": "freerouting", "ok": false, "pads": 734, "result": "6 unconnected, 1 starved_thermal", "seconds": 181.0, "ground_share": 0.367}
+{"task": "timecircuits-hardware_BTTF-TimeCircuits", "solver": "freerouting-told", "ok": false, "pads": 734, "result": "16 unconnected, 1 starved_thermal", "seconds": 144.5, "ground_share": 0.112}
+{"task": "timecircuits-hardware_BTTF-TimeCircuits", "solver": "kicad-routing-tools", "ok": false, "pads": 734, "result": "no file", "seconds": 210.0}
+{"task": "timecircuits-hardware_BTTF-TimeCircuits", "solver": "kicad-routing-tools-told", "ok": false, "pads": 734, "result": "34 unconnected, 10 starved_thermal, 2 via_diameter", "seconds": 110.2, "ground_share": 0.189}

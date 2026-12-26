@@ -1,0 +1,22 @@
+title = "Quantum circuits, our first try"
+question = "Does our router CAR beat the free compilers we knew about?"
+kind = "score"
+better = "lower"
+unit = "two-qubit gates"
+planned = 26
+notes = [
+  "Task: rewrite a circuit of 9 to 20 qubits for the 156-qubit IBM Heron map with fewer two-qubit gates. 17 circuits were chosen first, 9 were made after our router was frozen.",
+  "About 5 s of search per tool and circuit on one core. ok means a random-state simulation gives the same result within 1e-6.",
+  "This is the mistake: one free compiler, quspect, was missing from the list.",
+]
+
+[solvers]
+free = ["qiskit-l3", "tket", "tket-then-qiskit", "tket-pauli-then-qiskit", "pyzx-then-qiskit"]
+challengers = ["car", "tket-pauli-then-car"]
+optional = ["tket", "tket-pauli-then-car", "quspect-tuned"]
+controls = { "qiskit-l3-5x-time" = "qiskit-l3" }
+
+[rule]
+fixed = "after these results"
+min_gain = 0.10
+min_share = 0.5

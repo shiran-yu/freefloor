@@ -1,0 +1,91 @@
+# Freefloor
+
+**Before you build a Bittensor subnet: is there room for miners above the best free tools?**
+
+If a free program already does the job, miners will resell it and the subnet pays for copies. Freefloor compares your best solver with *every* free tool on the same tasks, judges the result by a rule you wrote down first, and shows which forgotten tool would have changed your mind.
+
+We built it to test our own subnet ideas for the 2026 Bittensor Global Hackathon. It told us to stop. Those studies are in this repository, and they are the demo.
+
+![Without one free setting, 12 boards look open instead of 4](docs/cap.png)
+
+## Try it
+
+Python 3.11 or newer. No other packages, no wallet, no TAO, no network.
+
+```bash
+git clone https://github.com/shiran-yu/freefloor && cd freefloor
+pip install .
+freefloor check studies/boards-ground-cap
+```
+
+```
+Circuit-board routing with a cap on ground-layer track
+  VERDICT  NO ROOM   (17 of 21 planned tasks)
+  FAIL  tasks left open by every free tool: 4  (needs 10)
+  FAIL  share of tasks left open: 23.5%  (needs 33.3%)
+  bound    at most 8 tasks can end up open
+  without  freerouting: 4 -> NO ROOM
+  without  kicad-routing-tools: 4 -> NO ROOM
+  without  freerouting-told: 12 -> ROOM   <- would flip the verdict
+  without  kicad-routing-tools-told: 5 -> NO ROOM
+```
+
+`freerouting-told` is the same free router with one setting changed. Had we forgotten it, we would have seen 12 open boards out of 17 and started building.
+
+`freefloor report studies/* -o report.html` writes the same as a web page ([ours](docs/index.html)).
+
+## What we found with it
+
+| Our idea | Looked like | With every free tool we know | Verdict |
+|---|---|---|---|
+| Miners finish circuit boards, with a cap on ground-layer track | 12 of 17 boards open without one router setting | 4 of 17 open, 8 of 21 at most; 10 needed | NO ROOM |
+| Miners shrink quantum circuits | 12.7 % fewer gates than the free compilers we first listed | 2.5 % once the free compiler quspect is counted; 10 % needed | NO ROOM |
+| Miners finish boards Freerouting cannot | 13 of 26 boards open | the other open routers finish 0 of those 13; one third needed. A short clean-up script leaves 2 of 26 open | NO ROOM SO FAR (26 of 52 boards run) |
+
+In each case a well set-up free program took most of the gain. We do not claim this holds for other commodities; that is what the tool is for.
+
+## Use it on your idea
+
+```bash
+freefloor init my-idea      # writes my-idea/study.toml
+#   list every free tool, your own solvers, how many tasks you will run, and the bar
+freefloor lock my-idea      # fingerprint the rule before you have results
+#   append one line per task and solver to my-idea/results.jsonl
+freefloor check my-idea     # exit code 0 room, 1 no room, 3 not decided yet, 2 error
+```
+
+A result line: `{"task": "circuit-7", "solver": "qiskit", "ok": true, "value": 181}`. Your own checker decides `ok`; Freefloor never runs solvers.
+
+- **Two kinds of study.** `score`: how far do challengers get below the best free value? `finish`: how many tasks can no free tool finish?
+- **It says when you can stop.** ROOM or NO ROOM before the end means the tasks still to run cannot change it. Otherwise it says SO FAR.
+- **One lucky task is not room.** The mean must also hold without the best task.
+- **Partly run tasks never count.**
+- **A rule changed after `lock` is reported as BROKEN.**
+- **Controls** show whether a gain is only more compute or another seed.
+
+## The same floor as a validator's pay rule
+
+If there is room, pay only for it. `freefloor pay round.json` gives each task's share to the best valid entry that beats the free floor, and sends the rest to the owner UID.
+
+```bash
+freefloor pay examples/round.json   # {"uids": [7, 9, 0], "weights": [20479, 10922, 34134], ...}
+```
+
+The lists fit the `uids` and `weights` arguments of `SetWeights` in the Bittensor SDK (signature read in 11.3.17). We tested the arithmetic, not a submission on chain. Whether the owner's share is burned depends on your subnet's settings.
+
+## Limits
+
+Read [LIMITS.md](LIMITS.md). Most important: the verdict is only as good as your list of free tools. Freefloor cannot find the tool you did not list; quspect fooled us exactly that way.
+
+## How it is built
+
+- `src/freefloor/core.py`: loading, verdicts, payout. `cli.py`: commands. `page.py`: the report.
+- `tests/`: `python -m unittest discover -s tests`. They include 300 random studies in which an early verdict must equal the verdict of the full run.
+- `studies/`: rules and raw outcomes. `how/`: the scripts that produced them, as we ran them, with our paths replaced by `WORKDIR`. They need KiCad, the routers and the compilers; they are evidence, not part of the package.
+
+## Prior work, licences, AI assistance
+
+- Everything here was written during the hackathon (from 23 December 2026). It began as a Track 1 subnet idea; we dropped that idea because of these results.
+- MIT licence. The boards come from [PCBench](https://github.com/PCBench/PCBench), which states no licence, so we publish only board names and outcomes, never board files. Some circuits come from [QASMBench](https://github.com/pnnl/QASMBench); we publish names and gate counts.
+- Tools measured, not included: [Freerouting](https://github.com/freerouting/freerouting) 2.6.0, [KiCadRoutingTools](https://github.com/drandyhaas/KiCadRoutingTools), KiCad 9.0.9, Qiskit 2.6.3, tket 2.18.6, PyZX 0.10.9, quspect 0.6.4.
+- One person entered. The code, the studies and the text were made largely by an AI coding agent (Claude Code) working on that person's instructions. The video uses a synthetic voice.

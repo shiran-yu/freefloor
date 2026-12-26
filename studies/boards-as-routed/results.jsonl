@@ -1,0 +1,71 @@
+{"task": "AS5043-Encoder_sensor-board", "solver": "freerouting", "ok": false, "pads": 52, "result": "1 unconnected", "seconds": 1.2}
+{"task": "AS5043-Encoder_sensor-board", "solver": "freerouting-seed2", "ok": false, "pads": 52, "result": "1 unconnected", "seconds": 1.1}
+{"task": "AS5043-Encoder_sensor-board", "solver": "freerouting-then-krt", "ok": false, "pads": 52, "result": "1 unconnected", "seconds": 1.4}
+{"task": "AS5043-Encoder_sensor-board", "solver": "kicad-routing-tools", "ok": false, "pads": 52, "result": "1 starved_thermal", "seconds": 15.3}
+{"task": "ATmega32_ExploreUltraAvrDevKit_40pin_AVRMCU", "solver": "freerouting", "ok": false, "pads": 125, "result": "4 starved_thermal", "seconds": 2.5}
+{"task": "ATmega32_ExploreUltraAvrDevKit_40pin_AVRMCU", "solver": "freerouting-seed2", "ok": false, "pads": 125, "result": "4 starved_thermal", "seconds": 2.7}
+{"task": "ATmega32_ExploreUltraAvrDevKit_40pin_AVRMCU", "solver": "freerouting-then-krt", "ok": false, "pads": 125, "result": "4 starved_thermal", "seconds": 2.0}
+{"task": "ATmega32_ExploreUltraAvrDevKit_40pin_AVRMCU", "solver": "kicad-routing-tools", "ok": false, "pads": 125, "result": "8 unconnected, 5 starved_thermal", "seconds": 9.4}
+{"task": "ESP8266-MQTT-battery-monitor-hw_battery-monitor", "solver": "freerouting", "ok": false, "pads": 136, "result": "1 unconnected, 1 starved_thermal", "seconds": 14.4}
+{"task": "ESP8266-MQTT-battery-monitor-hw_battery-monitor", "solver": "freerouting-seed2", "ok": false, "pads": 136, "result": "1 unconnected, 1 starved_thermal", "seconds": 11.0}
+{"task": "ESP8266-MQTT-battery-monitor-hw_battery-monitor", "solver": "freerouting-then-krt", "ok": false, "pads": 136, "result": "1 unconnected, 1 starved_thermal", "seconds": 2.0}
+{"task": "ESP8266-MQTT-battery-monitor-hw_battery-monitor", "solver": "kicad-routing-tools", "ok": false, "pads": 136, "result": "2 unconnected", "seconds": 19.3}
+{"task": "Electronics-MainBoard_MainBoard", "solver": "freerouting", "ok": true, "pads": 406, "result": "clean", "seconds": 12.2}
+{"task": "Electronics-MainBoard_MainBoard", "solver": "kicad-routing-tools", "ok": true, "pads": 406, "result": "clean", "seconds": 79.9}
+{"task": "Hardware_Playground_buck_led_driver", "solver": "freerouting", "ok": true, "pads": 26, "result": "clean", "seconds": 0.5}
+{"task": "Hardware_Playground_buck_led_driver", "solver": "kicad-routing-tools", "ok": false, "pads": 26, "result": "2 unconnected", "seconds": 7.7}
+{"task": "Hardware_Playground_nrf52832_uno", "solver": "freerouting", "ok": false, "pads": 168, "result": "1 starved_thermal", "seconds": 41.6}
+{"task": "Hardware_Playground_nrf52832_uno", "solver": "kicad-routing-tools", "ok": false, "pads": 168, "result": "2 unconnected, 1 starved_thermal", "seconds": 22.9}
+{"task": "HellScribe_HellScribe", "solver": "freerouting", "ok": true, "pads": 139, "result": "clean", "seconds": 21.9}
+{"task": "HellScribe_HellScribe", "solver": "kicad-routing-tools", "ok": true, "pads": 139, "result": "clean", "seconds": 13.8}
+{"task": "ID-FIX_scanConnect", "solver": "freerouting", "ok": true, "pads": 24, "result": "clean", "seconds": 0.4}
+{"task": "ID-FIX_scanConnect", "solver": "kicad-routing-tools", "ok": true, "pads": 24, "result": "clean", "seconds": 3.6}
+{"task": "JLink-SWD_JLink-SWD", "solver": "freerouting", "ok": false, "pads": 66, "result": "1 starved_thermal", "seconds": 2.1}
+{"task": "JLink-SWD_JLink-SWD", "solver": "freerouting-seed2", "ok": false, "pads": 66, "result": "1 starved_thermal", "seconds": 1.8}
+{"task": "JLink-SWD_JLink-SWD", "solver": "freerouting-then-krt", "ok": false, "pads": 66, "result": "1 starved_thermal", "seconds": 1.8}
+{"task": "JLink-SWD_JLink-SWD", "solver": "kicad-routing-tools", "ok": false, "pads": 66, "result": "1 starved_thermal", "seconds": 6.7}
+{"task": "LiFePO4-Charge-Controller_LiFePO4-Charge-Controller", "solver": "freerouting", "ok": true, "pads": 172, "result": "clean", "seconds": 2.4}
+{"task": "LiFePO4-Charge-Controller_LiFePO4-Charge-Controller", "solver": "kicad-routing-tools", "ok": false, "pads": 172, "result": "7 unconnected", "seconds": 9.6}
+{"task": "MAPone_MAPone", "solver": "freerouting", "ok": false, "pads": 132, "result": "6 starved_thermal", "seconds": 7.6}
+{"task": "MAPone_MAPone", "solver": "freerouting-seed2", "ok": false, "pads": 132, "result": "6 starved_thermal", "seconds": 13.5}
+{"task": "MAPone_MAPone", "solver": "freerouting-then-krt", "ok": false, "pads": 132, "result": "6 starved_thermal", "seconds": 2.9}
+{"task": "MAPone_MAPone", "solver": "kicad-routing-tools", "ok": false, "pads": 132, "result": "1 clearance, 9 starved_thermal", "seconds": 9.7}
+{"task": "RFM69HCW_ATSHA204A_Breakout_RFM69HCW_ATSHA204A_Breakout", "solver": "freerouting", "ok": false, "pads": 48, "result": "2 starved_thermal", "seconds": 0.8}
+{"task": "RFM69HCW_ATSHA204A_Breakout_RFM69HCW_ATSHA204A_Breakout", "solver": "kicad-routing-tools", "ok": false, "pads": 48, "result": "1 starved_thermal", "seconds": 4.2}
+{"task": "RaspberryPi-PoE_PoELLi_PI", "solver": "freerouting", "ok": true, "pads": 164, "result": "clean", "seconds": 2.9}
+{"task": "RaspberryPi-PoE_PoELLi_PI", "solver": "kicad-routing-tools", "ok": false, "pads": 164, "result": "1 starved_thermal", "seconds": 30.0}
+{"task": "SmartLaserCO2-PCB_WaterCool", "solver": "freerouting", "ok": false, "pads": 16, "result": "1 starved_thermal", "seconds": 0.8}
+{"task": "SmartLaserCO2-PCB_WaterCool", "solver": "freerouting-seed2", "ok": false, "pads": 16, "result": "1 starved_thermal", "seconds": 0.7}
+{"task": "SmartLaserCO2-PCB_WaterCool", "solver": "freerouting-then-krt", "ok": false, "pads": 16, "result": "1 starved_thermal", "seconds": 1.1}
+{"task": "SmartLaserCO2-PCB_WaterCool", "solver": "kicad-routing-tools", "ok": false, "pads": 16, "result": "2 starved_thermal", "seconds": 5.7}
+{"task": "cnlohr_wiflier", "solver": "freerouting", "ok": false, "pads": 207, "result": "1 unconnected", "seconds": 118.8}
+{"task": "cnlohr_wiflier_B", "solver": "freerouting", "ok": true, "pads": 216, "result": "clean", "seconds": 72.1}
+{"task": "cnlohr_wiflier_B", "solver": "kicad-routing-tools", "ok": false, "pads": 216, "result": "2 unconnected", "seconds": 105.9}
+{"task": "ezusb-logicanalyzer_cypress_logic_analyzer", "solver": "freerouting", "ok": true, "pads": 87, "result": "clean", "seconds": 0.9}
+{"task": "ezusb-logicanalyzer_cypress_logic_analyzer", "solver": "kicad-routing-tools", "ok": false, "pads": 87, "result": "1 starved_thermal", "seconds": 5.9}
+{"task": "fan_controller_fan_controller", "solver": "freerouting", "ok": true, "pads": 169, "result": "clean", "seconds": 10.9}
+{"task": "fan_controller_fan_controller", "solver": "kicad-routing-tools", "ok": false, "pads": 169, "result": "12 unconnected", "seconds": 10.1}
+{"task": "kitspace_dynamixel_shield", "solver": "freerouting", "ok": true, "pads": 114, "result": "clean", "seconds": 4.4}
+{"task": "kitspace_dynamixel_shield", "solver": "kicad-routing-tools", "ok": false, "pads": 114, "result": "1 starved_thermal", "seconds": 13.5}
+{"task": "kitspace_hbridge_driver", "solver": "freerouting", "ok": false, "pads": 84, "result": "2 starved_thermal", "seconds": 0.5}
+{"task": "kitspace_hbridge_driver", "solver": "freerouting-seed2", "ok": false, "pads": 84, "result": "2 starved_thermal", "seconds": 0.5}
+{"task": "kitspace_hbridge_driver", "solver": "freerouting-then-krt", "ok": false, "pads": 84, "result": "2 starved_thermal", "seconds": 2.2}
+{"task": "kitspace_hbridge_driver", "solver": "kicad-routing-tools", "ok": false, "pads": 84, "result": "2 starved_thermal", "seconds": 8.7}
+{"task": "kitspace_ss_relay", "solver": "freerouting", "ok": true, "pads": 112, "result": "clean", "seconds": 4.6}
+{"task": "kitspace_ss_relay", "solver": "kicad-routing-tools", "ok": true, "pads": 112, "result": "clean", "seconds": 8.5}
+{"task": "klangorium_logic_noise_playground", "solver": "freerouting", "ok": false, "pads": 611, "result": "3 starved_thermal", "seconds": 4.5}
+{"task": "klangorium_logic_noise_playground", "solver": "kicad-routing-tools", "ok": false, "pads": 611, "result": "21 unconnected, 6 starved_thermal", "seconds": 30.0}
+{"task": "makerspace-emonth_resistor_board", "solver": "freerouting", "ok": true, "pads": 76, "result": "clean", "seconds": 0.8}
+{"task": "makerspace-emonth_resistor_board", "solver": "kicad-routing-tools", "ok": true, "pads": 76, "result": "clean", "seconds": 8.8}
+{"task": "raspberry-pi-rfm69_rfm69-rpi", "solver": "freerouting", "ok": false, "pads": 170, "result": "7 starved_thermal", "seconds": 7.6}
+{"task": "raspberry-pi-rfm69_rfm69-rpi", "solver": "freerouting-seed2", "ok": false, "pads": 170, "result": "7 starved_thermal", "seconds": 7.5}
+{"task": "raspberry-pi-rfm69_rfm69-rpi", "solver": "freerouting-then-krt", "ok": false, "pads": 170, "result": "7 starved_thermal", "seconds": 2.1}
+{"task": "raspberry-pi-rfm69_rfm69-rpi", "solver": "kicad-routing-tools", "ok": false, "pads": 170, "result": "1 unconnected, 10 starved_thermal", "seconds": 16.8}
+{"task": "smt-zvs-driver_IH10", "solver": "freerouting", "ok": true, "pads": 140, "result": "clean", "seconds": 0.9}
+{"task": "smt-zvs-driver_IH10", "solver": "kicad-routing-tools", "ok": true, "pads": 140, "result": "clean", "seconds": 8.2}
+{"task": "srambo_1_srambo_1", "solver": "freerouting", "ok": false, "pads": 235, "result": "2 starved_thermal", "seconds": 73.1}
+{"task": "srambo_1_srambo_1", "solver": "kicad-routing-tools", "ok": false, "pads": 235, "result": "4 starved_thermal", "seconds": 108.5}
+{"task": "timecircuits-hardware_BTTF-TimeCircuits", "solver": "freerouting", "ok": false, "pads": 734, "result": "6 unconnected, 1 starved_thermal", "seconds": 181.0}
+{"task": "timecircuits-hardware_BTTF-TimeCircuits", "solver": "freerouting-seed2", "ok": false, "pads": 734, "result": "6 unconnected, 1 starved_thermal", "seconds": 34.2}
+{"task": "timecircuits-hardware_BTTF-TimeCircuits", "solver": "freerouting-then-krt", "ok": false, "pads": 734, "result": "6 unconnected, 1 starved_thermal", "seconds": 8.5}
+{"task": "timecircuits-hardware_BTTF-TimeCircuits", "solver": "kicad-routing-tools", "ok": false, "pads": 734, "result": "no file", "seconds": 210.0}

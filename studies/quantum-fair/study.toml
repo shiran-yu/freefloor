@@ -1,0 +1,23 @@
+title = "Quantum circuits, with the free tool we had missed"
+question = "Is the gain still there once quspect is in the floor?"
+kind = "score"
+better = "lower"
+unit = "two-qubit gates"
+planned = 26
+notes = [
+  "Task: rewrite a circuit of 9 to 20 qubits for the 156-qubit IBM Heron map with fewer two-qubit gates. 17 circuits were chosen first, 9 were made after our router was frozen.",
+  "About 5 s of search per tool and circuit on one core. ok means a random-state simulation gives the same result within 1e-6.",
+  "quspect-tuned: its own public functions chosen by circuit family, run on 6 circuits only, some over 5 s.",
+  "Still missing from the floor: BQSKit and 2QAN. They could only shrink the gain.",
+]
+
+[solvers]
+free = ["qiskit-l3", "tket", "tket-then-qiskit", "tket-pauli-then-qiskit", "pyzx-then-qiskit", "quspect", "quspect-tuned"]
+challengers = ["car", "tket-pauli-then-car"]
+optional = ["tket", "tket-pauli-then-car", "quspect-tuned"]
+controls = { "qiskit-l3-5x-time" = "qiskit-l3" }
+
+[rule]
+fixed = "after the first try, before we knew quspect; written for 20 new circuits, which we never ran"
+min_gain = 0.10
+min_share = 0.5

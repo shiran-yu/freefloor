@@ -1,0 +1,17 @@
+title = "Circuit-board routing, free routers plus a short clean-up script"
+question = "What is left open once a public script adds the missing copper spokes?"
+kind = "finish"
+planned = 52
+notes = [
+  "Same boards and check as boards-as-routed.",
+  "The clean-up script was written after we had seen the first failures: most were pads with one copper spoke to a ground pour where KiCad asks for two.",
+  "Stopped early: not all planned boards were run.",
+]
+
+[solvers]
+free = ["freerouting+clean-up", "kicad-routing-tools+clean-up"]
+
+[rule]
+fixed = "after the results: the numbers are those of the ground-layer study, applied here for comparison"
+min_open = 10
+min_open_share = 0.3333

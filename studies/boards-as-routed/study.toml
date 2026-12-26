@@ -1,0 +1,22 @@
+title = "Circuit-board routing, routers as they come"
+question = "Of the boards that Freerouting cannot finish, how many can another open router finish?"
+kind = "finish"
+planned = 52
+notes = [
+  "Task: an original open-hardware board (PCBench) with its tracks removed; ok means KiCad 9.0.9 reports no error and no open connection.",
+  "180 s per board, 3 threads. The human layout of every counted board passes the same check.",
+  "Stopped early: not all planned boards were run.",
+  "The second Freerouting seed and the hybrid ran only on boards Freerouting left unfinished.",
+]
+
+[solvers]
+free = ["freerouting"]
+challengers = ["kicad-routing-tools", "freerouting-then-krt"]
+optional = ["freerouting-then-krt"]
+controls = { "freerouting-seed2" = "freerouting" }
+
+[rule]
+fixed = "before the results (2026-12-26, our private log)"
+min_open = 10
+min_open_share = 0.0
+min_solved_share = 0.3333

@@ -1,0 +1,18 @@
+title = "Circuit-board routing with a cap on ground-layer track"
+question = "If the buyer also limits track on the ground layer to 20 %, do the free routers fail?"
+kind = "finish"
+planned = 21
+notes = [
+  "Contract: clean in KiCad 9.0.9, and signal track on the ground layer at most 20 % of the shortest wiring length. The human layout of every board breaks the cap.",
+  "'told' means the same free router with one setting: track on the ground layer costs 8 times as much. No other cost was tried.",
+  "Each result is the better of the router's output and that output after the clean-up script.",
+  "Stopped early: with the boards left, the rule could not be met any more.",
+]
+
+[solvers]
+free = ["freerouting", "kicad-routing-tools", "freerouting-told", "kicad-routing-tools-told"]
+
+[rule]
+fixed = "before any result of the 'told' routers (2026-12-26, our private log); the clean-up script joined after the first boards"
+min_open = 10
+min_open_share = 0.3333
