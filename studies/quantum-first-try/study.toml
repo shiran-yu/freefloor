@@ -13,7 +13,7 @@ notes = [
 [solvers]
 free = ["qiskit-l3", "tket", "tket-then-qiskit", "tket-pauli-then-qiskit", "pyzx-then-qiskit"]
 challengers = ["car", "tket-pauli-then-car"]
-optional = ["tket", "tket-pauli-then-car", "quspect-tuned"]
+optional = ["tket", "tket-pauli-then-car"]
 controls = { "qiskit-l3-5x-time" = "qiskit-l3" }
 
 [rule]

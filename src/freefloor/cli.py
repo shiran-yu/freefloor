@@ -32,6 +32,8 @@ def text(r):
         out.append(f"  {'pass' if c['ok'] else 'FAIL'}  {c['name']}: {num(c['value'], c['fmt'])}  (needs {num(c['need'], c['fmt'])})")
     if r["kind"] == "finish" and r["tasks"] < r["planned"]:
         out.append(f"  bound    at most {r['most_open']} tasks can end up open")
+    if r.get("no_floor"):
+        out.append(f"  note     no free tool finishes {len(r['no_floor'])} tasks; they are left out of the savings (use kind = \"finish\" to judge them)")
     if r.get("interval"):
         out.append(f"  range    {r['interval'][0]:.1%} to {r['interval'][1]:.1%} (95 % bootstrap over tasks)")
     for x, q in r["if_forgotten"].items():
@@ -77,5 +79,5 @@ def main(argv=None):
             pathlib.Path(o.o).write_text(page.html(res), encoding="utf-8"); print(f"Wrote {o.o}"); return 0
         print(json.dumps(res, indent=1) if o.json else "\n\n".join(map(text, res)))
         return max((EXIT[r["verdict"]] for r in res), key=[0, 3, 1].index)
-    except (core.StudyError, OSError, KeyError, ValueError) as e:
-        print(f"error: {e!r}" if isinstance(e, KeyError) else f"error: {e}", file=sys.stderr); return 2
+    except (OSError, KeyError, ValueError, TypeError, AttributeError) as e:   # exit code 1 must always mean NO ROOM
+        print(f"error: {e}" if isinstance(e, (OSError, ValueError)) else f"error: bad input: {e!r}", file=sys.stderr); return 2

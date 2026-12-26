@@ -33,6 +33,11 @@ def load(path):
     needed = ("min_open", "min_open_share") if cfg["kind"] == "finish" else ("min_gain", "min_share")
     for key in needed:
         _need(isinstance(cfg["rule"].get(key), (int, float)), f"rule.{key} must be a number")
+    for key in ("min_gain", "min_share", "min_open_share"):
+        _need(0 <= cfg["rule"].get(key, 0) <= 1, f"rule.{key} is a share: write 0.1 for 10 %")
+    _need(cfg.get("better", "lower") in ("lower", "higher"), "better must be 'lower' or 'higher'")
+    _need(set(s["controls"].values()) <= known, "each control must name the listed solver that it is compared with")
+    _need(set(s["optional"]) <= known, "solvers.optional names a solver that is not listed")
     rows, file = {}, path / "results.jsonl"
     _need(file.is_file(), f"{path}: no results.jsonl")
     for i, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
@@ -170,11 +175,31 @@ def lock_state(cfg):
     return f"locked {d['utc']} with {d['rows_at_lock']} results on file"
 
 
+def _check_round(rnd):
+    uid = lambda u: type(u) is int and 0 <= u <= 65535
+    pos = lambda v: type(v) in (int, float) and 0 < v < math.inf
+    _need(isinstance(rnd, dict) and uid(rnd.get("owner_uid")), "a round needs 'owner_uid', a whole number from 0")
+    _need(rnd.get("better", "lower") in ("lower", "higher"), "'better' must be \"lower\" or \"higher\"")
+    g = rnd.get("min_gain", 0.0)
+    _need(type(g) in (int, float) and 0 <= g < 1, "'min_gain' must be from 0 up to 1")
+    _need(isinstance(rnd.get("tasks"), list) and rnd["tasks"], "a round needs a list of 'tasks'")
+    seen = set()
+    for t in rnd["tasks"]:
+        _need(isinstance(t, dict) and isinstance(t.get("task"), str) and t["task"] not in seen, "each task needs its own name in 'task'")
+        seen.add(t["task"]); n = t["task"]
+        _need(type(t.get("size")) is int and t["size"] > 0, f"{n}: 'size' must be a whole number above 0")
+        _need("floor" in t and (t["floor"] is None or pos(t["floor"])), f"{n}: 'floor' must be a number above 0, or null if no free tool finishes the task")
+        _need(isinstance(t.get("entries"), list), f"{n}: 'entries' must be a list")
+        for e in t["entries"]:
+            _need(isinstance(e, dict) and uid(e.get("uid")) and type(e.get("ok")) is bool, f"{n}: each entry needs a 'uid' and 'ok' true or false")
+            _need(not e["ok"] or pos(e.get("value")), f"{n}: a valid entry needs a 'value' above 0")
+
+
 def pay(rnd):
     """Turn the same floor into validator weights: a task pays its best valid entry only if that beats the floor; the rest goes to the owner UID."""
+    _check_round(rnd)
     lower, need, W = rnd.get("better", "lower") == "lower", rnd.get("min_gain", 0.0), 65535
     owner, tasks = rnd["owner_uid"], rnd["tasks"]
-    _need(tasks and all(isinstance(t["size"], int) and t["size"] > 0 for t in tasks), "each task needs a whole, positive 'size'")
     total, won, why = sum(t["size"] for t in tasks), {}, []
     for t in tasks:
         good = [(e["value"] if lower else -e["value"], i, e) for i, e in enumerate(t["entries"]) if e["ok"]]

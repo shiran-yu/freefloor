@@ -40,7 +40,7 @@ Circuit-board routing with a cap on ground-layer track
 |---|---|---|---|
 | Miners finish circuit boards, with a cap on ground-layer track | 12 of 17 boards open without one router setting | 4 of 17 open, 8 of 21 at most; 10 needed | NO ROOM |
 | Miners shrink quantum circuits | 12.7 % fewer gates than the free compilers we first listed | 2.5 % once the free compiler quspect is counted; 10 % needed | NO ROOM |
-| Miners finish boards Freerouting cannot | 13 of 26 boards open | the other open routers finish 0 of those 13; one third needed. A short clean-up script leaves 2 of 26 open | NO ROOM SO FAR (26 of 52 boards run) |
+| Miners finish boards Freerouting cannot | 13 of 26 boards open | KiCadRoutingTools finishes 0 of those 13, a hybrid of both 0 of the 9 we tried; one third needed. A short clean-up script leaves 2 of 26 open | NO ROOM SO FAR (26 of 52 boards run) |
 
 In each case a well set-up free program took most of the gain. We do not claim this holds for other commodities; that is what the tool is for.
 
@@ -80,7 +80,7 @@ Read [LIMITS.md](LIMITS.md). Most important: the verdict is only as good as your
 ## How it is built
 
 - `src/freefloor/core.py`: loading, verdicts, payout. `cli.py`: commands. `page.py`: the report.
-- `tests/`: `python -m unittest discover -s tests`. They include 300 random studies in which an early verdict must equal the verdict of the full run.
+- `tests/`: 19 tests, `python -m unittest discover -s tests`. They include 300 random studies in which an early verdict must equal the verdict of the full run.
 - `studies/`: rules and raw outcomes. `how/`: the scripts that produced them, as we ran them, with our paths replaced by `WORKDIR`. They need KiCad, the routers and the compilers; they are evidence, not part of the package.
 
 ## Prior work, licences, AI assistance

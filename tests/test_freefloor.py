@@ -77,6 +77,11 @@ class Input(unittest.TestCase):
         self.bad([("t", "unknown", True, 1)]); self.bad([("t", "a", True, 1)] * 2); self.bad([("t", "a", True, -1)])
         self.bad([("t", "a", True, float("nan"))]); self.bad([("t", "a", "yes", 1)]); self.bad([])
 
+    def test_bad_rules_are_refused(self):
+        good = SCORE.format(planned=1, better="lower"); rows = [("t", s, True, 1) for s in "abc"]
+        for old, new in (("0.1", "10"), ('"lower"', '"low"'), ("[rule]", 'controls={x="nope"}\n[rule]'), ("min_share", "min_shares"), ('["c"]', '["a"]'), ('"score"', '"scor"')):
+            self.assertIn(old, good); self.bad(rows, good.replace(old, new))
+
     def test_more_tasks_than_planned_is_refused(self):
         self.bad([(f"t{i}", s, True, 1) for i in range(2) for s in "abc"])
 
@@ -93,7 +98,7 @@ class Lock(unittest.TestCase):
 
 class Pay(unittest.TestCase):
     def rnd(self, tasks, **k): return core.pay(dict(owner_uid=0, tasks=tasks, **k))
-    def task(self, floor, *e, size=1): return dict(task="t", size=size, floor=floor, entries=[dict(uid=u, ok=ok, value=v) for u, ok, v in e])
+    def task(self, floor, *e, size=1): return dict(task=f"t{size}", size=size, floor=floor, entries=[dict(uid=u, ok=ok, value=v) for u, ok, v in e])
 
     def test_reseller_earns_nothing(self):
         self.assertEqual(self.rnd([self.task(100, (5, True, 100))]) | {"why": 0}, {"uids": [0], "weights": [65535], "why": 0})
@@ -108,6 +113,15 @@ class Pay(unittest.TestCase):
             f, v = rng.randint(50, 100), [rng.randint(40, 100) for _ in range(4)]
             one = self.rnd([self.task(f, (1, True, min(v)))]); many = self.rnd([self.task(f, *[(i + 1, True, x) for i, x in enumerate(v)])])
             self.assertEqual(sum(one["weights"][:-1]), sum(many["weights"][:-1])); self.assertEqual(sum(many["weights"]), 65535)
+
+
+    def test_bad_rounds_are_refused(self):
+        t = self.task(100, (1, True, 50)); ok = dict(owner_uid=0, tasks=[t]); e = t["entries"][0]
+        self.assertEqual(core.pay(ok)["uids"], [1, 0])
+        for bad in ([], {}, dict(ok, better="Lower"), dict(ok, min_gain=2), dict(ok, tasks=[]), dict(ok, tasks=[t, t]), dict(ok, tasks=[dict(t, floor=0)]), dict(ok, tasks=[dict(t, size=1.5)]),
+                    *(dict(ok, tasks=[dict(t, entries=[dict(e, **x)])]) for x in (dict(ok="false"), dict(value=float("nan")), dict(value="50"), dict(value=-1), dict(uid=-1), dict(uid=70000)))):
+            with self.assertRaises(core.StudyError, msg=bad):
+                core.pay(bad)
 
 
 class Shipped(unittest.TestCase):
