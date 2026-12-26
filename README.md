@@ -8,6 +8,8 @@ We built it to test our own subnet ideas for the 2026 Bittensor Global Hackathon
 
 ![Without one free setting, 12 boards look open instead of 4](docs/cap.png)
 
+[Watch the 81-second video](https://github.com/shiran-yu/freefloor/blob/main/docs/freefloor.mp4) (synthetic voice, with captions).
+
 ## Try it
 
 Python 3.11 or newer. No other packages, no wallet, no TAO, no network.

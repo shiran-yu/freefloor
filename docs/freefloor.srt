@@ -1,0 +1,83 @@
+1
+00:00:00,700 --> 00:00:06,090
+If a free program already does the job, miners on a Bittensor subnet can simply resell it.
+
+2
+00:00:06,090 --> 00:00:08,670
+Freefloor checks for that before you build.
+
+3
+00:00:10,700 --> 00:00:13,890
+We wanted a subnet where miners finish circuit boards.
+
+4
+00:00:13,890 --> 00:00:17,430
+This study counts the boards that no free router can finish.
+
+5
+00:00:17,430 --> 00:00:19,320
+Our rule asked for at least 10.
+
+6
+00:00:21,700 --> 00:00:22,640
+Four are open.
+
+7
+00:00:22,640 --> 00:00:26,410
+Even if every board left to run fails, that makes eight.
+
+8
+00:00:26,410 --> 00:00:28,030
+So the verdict is final:
+
+9
+00:00:28,030 --> 00:00:28,560
+no room.
+
+10
+00:00:30,900 --> 00:00:32,330
+Now look at the long bar.
+
+11
+00:00:32,330 --> 00:00:35,870
+Without one setting of a free router, 12 boards look open.
+
+12
+00:00:35,870 --> 00:00:37,640
+We would have started building.
+
+13
+00:00:39,900 --> 00:00:42,320
+It happened again with quantum circuits.
+
+14
+00:00:42,320 --> 00:00:45,160
+Our own compiler saved almost 13%.
+
+15
+00:00:45,160 --> 00:00:50,050
+Then we found a free compiler we had missed, and 2.5% was left.
+
+16
+00:00:52,500 --> 00:00:58,570
+For your own idea, list every free tool, write down the bar, and lock it before you have results.
+
+17
+00:01:00,700 --> 00:01:03,920
+If there is room, the same floor becomes the pay rule.
+
+18
+00:01:03,920 --> 00:01:06,890
+Only entries that beat the free tools earn weight.
+
+19
+00:01:09,100 --> 00:01:12,090
+Freefloor cannot find a tool you forget to list.
+
+20
+00:01:12,090 --> 00:01:13,960
+It needs no TAO and no wallet.
+
+21
+00:01:13,960 --> 00:01:18,320
+Our own studies come with it, including the ones that told us to stop.
