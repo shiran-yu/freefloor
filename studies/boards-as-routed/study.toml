@@ -4,7 +4,7 @@ kind = "finish"
 planned = 52
 notes = [
   "Task: an original open-hardware board (PCBench) with its tracks removed; ok means KiCad 9.0.9 reports no error and no open connection.",
-  "180 s per board, 3 threads. The human layout of every counted board passes the same check.",
+  "Freerouting capped at 180 s and 3 threads; all router processes stopped at 210 s at the latest. The human layout of every counted board passes the same check.",
   "Stopped early: not all planned boards were run.",
   "The second Freerouting seed and the hybrid ran only on boards Freerouting left unfinished.",
   "The rule in our log had one more condition, left out here: at least one open router must finish 10 points more of all boards than the best single router. It would also fail: the gain is 0.",

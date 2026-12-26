@@ -16,7 +16,7 @@
 - The quantum bar was set after our first try and asked for 20 new circuits. We never ran them, because the first 26 already failed.
 - All three board studies stopped early: 26 of 52, 26 of 52 and 17 of 21 boards.
 - The second-seed control and the hybrid router ran on 9 of the 13 boards that Freerouting left open.
-- One seed per tool and board, 180 seconds and 3 threads for each board (stopped at 210 seconds at the latest), about 5 seconds of search for each circuit. Some runs took up to 14 seconds, ours included, and two times of quspect were not recorded. Longer runs might change single results.
+- One seed per tool and board; 180 seconds and 3 threads were passed to Freerouting, and every router process was stopped at 210 seconds at the latest. About 5 seconds of search for each circuit; some runs took longer (ours up to 9.3 seconds, quspect-tuned up to 14.4 seconds), and two valid quspect times plus two failed tket times were not recorded. Longer runs might change single results.
 - The ground-layer setting was tried at one value only.
 - BQSKit and 2QAN, two known free quantum compilers, were not run. They could only shrink our gain further.
 - "Clean" means that KiCad's rule check passes. It does not mean that the board works.

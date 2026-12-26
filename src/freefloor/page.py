@@ -38,7 +38,7 @@ def section(r):
     fmt = "n" if r["kind"] == "finish" else "%"
     ctl = "".join(f"<li>Control {e(c)}: " + (f"adds {num(d['extra'], fmt)} over {e(d['base'])} on {d['tasks']} tasks" if d["tasks"] else "not run yet") + ".</li>" for c, d in r["controls"].items())
     failed = "; ".join(f"{c['name']} is {num(c['value'], c['fmt'])}, needs {num(c['need'], c['fmt'])}" for c in r["checks"] if not c["ok"])
-    flip = [x for x, q in r["if_forgotten"].items() if q["verdict"].startswith("NO") != r["verdict"].startswith("NO")]
+    flip = [x for x, q in r["if_forgotten"].items() if not q.get("incomparable") and q["verdict"].startswith("NO") != r["verdict"].startswith("NO")]
     lesson = f"<p>Forget {' or '.join(map(e, flip))} and the verdict flips.</p>" if flip else ""
     if "better" in r:
         lesson += f"<p class=n>Challengers are better on {r['better']} tasks, equal on {r['equal']}, worse on {r['worse']}. Equal and worse count as 0, because a buyer keeps the free result.</p>"

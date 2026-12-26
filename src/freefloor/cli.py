@@ -64,7 +64,7 @@ def broken(r):
 
 
 def flips(r, q):
-    return r["verdict"].startswith("NO") != q["verdict"].startswith("NO")
+    return not q.get("incomparable") and r["verdict"].startswith("NO") != q["verdict"].startswith("NO")
 
 
 def main(argv=None):
@@ -94,7 +94,10 @@ def main(argv=None):
             print(lines(core.pay(json.loads(pathlib.Path(o.round).read_text(encoding="utf-8"))))); return 0
         res = [core.judge(core.load(s)) for s in o.study]
         if o.cmd == "report":
-            pathlib.Path(o.o).write_text(page.html(res), encoding="utf-8"); print(f"Wrote {o.o}"); return 2 * any(map(broken, res))
+            pathlib.Path(o.o).write_text(page.html(res), encoding="utf-8"); print(f"Wrote {o.o}")
+            if any(map(broken, res)):
+                print("error: a rule was changed after it was locked, so its verdict does not count", file=sys.stderr); return 2
+            return 0
         print(json.dumps(res, indent=1) if o.json else "\n\n".join(map(text, res)))
         if any(broken(r) for r in res):
             raise core.StudyError("a rule was changed after it was locked, so its verdict does not count")

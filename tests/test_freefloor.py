@@ -52,6 +52,8 @@ class Finish(unittest.TestCase):
         r = finish(["a", "a", "a", "b"], 4, 3)
         self.assertEqual(r["verdict"], core.NO_ROOM)
         self.assertEqual(r["if_forgotten"]["a"], {"verdict": core.ROOM, "value": 3})
+        d = study('title="opt"\nkind="finish"\nplanned=2\n[solvers]\nfree=["a","b"]\noptional=["b"]\n[rule]\nmin_open=1\n', [("t0", "a", False, None)])
+        self.assertEqual(core.judge(core.load(d))["if_forgotten"]["b"], {"verdict": core.ROOM, "value": 1})
 
 
 class Score(unittest.TestCase):
@@ -85,6 +87,10 @@ class Score(unittest.TestCase):
     def test_room_needs_a_free_result_on_most_tasks(self):
         with self.assertRaisesRegex(core.StudyError, "only 2 of 8"):
             score([(100, 100, 80)] * 2 + [(None, None, None)] * 6)
+        r = score([(100, None, 50)] * 4)
+        self.assertEqual(r["verdict"], core.ROOM)
+        self.assertTrue(r["if_forgotten"]["a"].get("incomparable"))
+        self.assertFalse(cli.flips(r, r["if_forgotten"]["a"]))
 
     def test_partly_run_tasks_are_named(self):
         d = study(SCORE.format(planned=3, better="lower"), [(t, s, True, 10) for t in "xy" for s in "abc"] + [("z", "a", True, 1)])
@@ -124,8 +130,13 @@ class Input(unittest.TestCase):
 
     def test_bad_rules_are_refused(self):
         good = SCORE.format(planned=2, better="lower"); rows = [("t", s, True, 1) for s in "abc"]
-        for old, new in (("0.1", "10"), ('"lower"', '"low"'), ("[rule]", 'controls={x="nope"}\n[rule]'), ("min_share", "min_shares"), ('["c"]', '["a"]'), ('"score"', '"scor"'), ("0.1", "0"), ("0.1", "nan"), ("0.1", "true"), ("planned=2", "planned=true"), ('better="lower"', 'beter="lower"'), ("[solvers]", 'tasks=["t"]\n[solvers]'), ("min_share=0.5", 'min_share=0.5\nbetter="higher"'), ("min_share=0.5", "min_share=0.5\nfixed=2026-12-25"), ('free=["a","b"]', 'free="a"'), ('title="t"', 'title="t"\nnotes="hello"'), ('["a","b"]', '["a","a"]'), ("[rule]", 'optional=["a","b"]\n[rule]')):
+        for old, new in (("0.1", "10"), ('"lower"', '"low"'), ("[rule]", 'controls={x="nope"}\n[rule]'), ("[rule]", 'controls={b="a"}\n[rule]'), ("[rule]", 'controls={x="x"}\n[rule]'), ("[rule]", 'families={e=[]}\n[rule]'), ("[rule]", 'optional=["c"]\n[rule]'), ("min_share", "min_shares"), ('["c"]', '["a"]'), ('"score"', '"scor"'), ("0.1", "0"), ("0.1", "1.0"), ("0.1", "nan"), ("0.1", "true"), ("planned=2", "planned=true"), ("planned=2", f"planned={10**12}"), ('better="lower"', 'beter="lower"'), ('better="lower"', 'better="lower"\nunit=123'), ("[solvers]", 'tasks=["t"]\n[solvers]'), ("min_share=0.5", 'min_share=0.5\nbetter="higher"'), ("min_share=0.5", "min_share=0.5\nfixed=2026-12-25"), ('free=["a","b"]', 'free="a"'), ('title="t"', 'title="t"\nnotes="hello"'), ('["a","b"]', '["a","a"]'), ("[rule]", 'optional=["a","b"]\n[rule]')):
             self.assertIn(old, good); self.bad(rows, good.replace(old, new))
+        # higher-is-better allows min_gain >= 1.0 and fractional labels do not truncate
+        d = study(SCORE.format(planned=2, better="higher").replace("0.1", "1.5"), [(f"t{i}", s, True, v) for i in range(2) for s, v in zip("abc", (10, 10, 30))])
+        self.assertEqual(core.judge(core.load(d))["verdict"], core.ROOM)
+        d2 = study(SCORE.format(planned=2, better="lower").replace("0.1", "0.025"), [(f"t{i}", s, True, v) for i in range(2) for s, v in zip("abc", (100, 100, 90))])
+        self.assertIn("2.5%", core.judge(core.load(d2))["checks"][2]["name"])
 
     def test_bad_finish_rules_are_refused(self):
         good = FINISH.format(planned=2, open=1, share=0.0, solved=0.3); rows = [("t", s, True, None) for s in "abc"]
@@ -144,8 +155,11 @@ class Lock(unittest.TestCase):
         (d / "study.toml").write_text(toml.replace("0.1", "0.05"))
         self.assertIn("BROKEN", core.judge(core.load(d))["lock"])
         self.assertIn("does not count", page.html([core.judge(core.load(d))]))
-        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
             self.assertEqual(cli.main(["check", str(d)]), 2); self.assertEqual(cli.main(["report", str(d), "-o", str(d / "r.html")]), 2)
+        self.assertIn("changed after it was locked", err.getvalue())
+        (d / "rule.lock.json").write_text("[]")
+        self.assertIn("BROKEN", core.judge(core.load(d))["lock"])
         with self.assertRaises(core.StudyError):
             core.lock(core.load(d), "later")
 
@@ -163,10 +177,13 @@ class Pay(unittest.TestCase):
 
     def test_exact_gain_is_paid(self):
         for need, value in ((.1, 90), (.2, 80), (.3, 70)):
-            self.assertEqual(self.rnd([self.task(100, (1, True, value))], min_gain=need)["uids"], [1, 0], value)
+            self.assertEqual(self.rnd([self.task(100, (1, True, value))], min_gain=need)["uids"], [1], value)
+        self.assertEqual(self.rnd([self.task(100, (1, True, 90.00000000008))], min_gain=.1)["uids"], [0])
+        self.assertEqual(self.rnd([self.task(1.0, (1, True, 1.0 - 8e-13))], min_gain=5e-13)["uids"], [1])
+        self.assertEqual(self.rnd([self.task(10, (1, True, 25))], better="higher", min_gain=1.0)["uids"], [1])
 
     def test_copy_of_a_sealed_entry_earns_nothing(self):
-        self.assertEqual(self.rnd([self.task(100, (4, True, 80), (3, True, 80))])["uids"], [4, 0])
+        self.assertEqual(self.rnd([self.task(100, (4, True, 80), (3, True, 80))])["uids"], [4])
 
     def test_share_that_rounds_to_zero_is_not_called_paid(self):
         r = self.rnd([self.task(None, (7, True, 1)), self.task(None, size=100000)])
@@ -177,13 +194,14 @@ class Pay(unittest.TestCase):
         for _ in range(200):
             f, v = rng.randint(50, 100), [rng.randint(40, 100) for _ in range(4)]
             one = self.rnd([self.task(f, (1, True, min(v)))]); many = self.rnd([self.task(f, *[(i + 1, True, x) for i, x in enumerate(v)])])
-            self.assertEqual(sum(one["weights"][:-1]), sum(many["weights"][:-1])); self.assertEqual(sum(many["weights"]), 65535)
+            m = lambda r: sum(w for u, w in zip(r["uids"], r["weights"]) if u != 0)
+            self.assertEqual(m(one), m(many)); self.assertEqual(sum(many["weights"]), 65535)
 
 
     def test_bad_rounds_are_refused(self):
         t = self.task(100, (1, True, 50)); ok = dict(owner_uid=0, tasks=[t]); e = t["entries"][0]
-        self.assertEqual(core.pay(ok)["uids"], [1, 0])
-        for bad in ([], {}, dict(ok, better="Lower"), dict(ok, beter="higher"), dict(ok, min_gian=.1), dict(ok, tasks=[dict(t, flor=1)]), dict(ok, min_gain=2), dict(ok, tasks=[]), dict(ok, tasks=[t, t]), dict(ok, tasks=[dict(t, floor=0)]), dict(ok, tasks=[dict(t, size=1.5)]),
+        self.assertEqual(core.pay(ok)["uids"], [1])
+        for bad in ([], {}, dict(ok, better="Lower"), dict(ok, beter="higher"), dict(ok, min_gian=.1), dict(ok, tasks=[dict(t, flor=1)]), dict(ok, min_gain=2), dict(ok, min_gain=1.0), dict(ok, tasks=[]), dict(ok, tasks=[t, t]), dict(ok, tasks=[dict(t, task="")]), dict(ok, tasks=[dict(t, floor=0)]), dict(ok, tasks=[dict(t, size=1.5)]),
                     *(dict(ok, tasks=[dict(t, entries=[dict(e, **x)])]) for x in (dict(ok="false"), dict(value=float("nan")), dict(value="50"), dict(value=-1), dict(uid=-1), dict(uid=70000), dict(uid=0), dict(value=10 ** 400)))):
             with self.assertRaises(core.StudyError, msg=bad):
                 core.pay(bad)

@@ -6,9 +6,9 @@ unit = "two-qubit gates"
 planned = 26
 notes = [
   "Task: rewrite a circuit of 9 to 20 qubits for the 156-qubit IBM Heron map with fewer two-qubit gates. 17 circuits were chosen first, 9 were made after our router was frozen.",
-  "About 5 s of search per tool and circuit on one core; the longest run took 14 s, apart from the control with five times the time. ok means a random-state simulation gives the same result within 1e-6.",
+  "About 5 s of search per tool and circuit on one core; the longest run took 14.4 s, apart from the control with five times the time. ok means a random-state simulation gives the same result within 1e-6.",
   "Where our two solvers were worse, the saving counts as 0. Without that rule they would use 6.2 % more gates than the free tools.",
-  "quspect-tuned: its own public functions chosen by circuit family, run on 6 circuits only, some over 5 s.",
+  "quspect-tuned: its own public functions chosen by circuit family, run on 6 circuits only, all 6 over 5 s (5.4 to 14.4 s).",
   "Still missing from the floor: BQSKit and 2QAN. They could only shrink the gain.",
 ]
 

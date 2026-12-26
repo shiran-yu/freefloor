@@ -23,7 +23,7 @@ kind = "finish"
 planned = {len(H)}
 notes = [
   "Task: an original open-hardware board (PCBench) with its tracks removed; ok means KiCad 9.0.9 reports no error and no open connection.",
-  "180 s per board, 3 threads. The human layout of every counted board passes the same check.",
+  "Freerouting capped at 180 s and 3 threads; all router processes stopped at 210 s at the latest. The human layout of every counted board passes the same check.",
   "Stopped early: not all planned boards were run.",
   "The second Freerouting seed and the hybrid ran only on boards Freerouting left unfinished.",
   "The rule in our log had one more condition, left out here: at least one open router must finish 10 points more of all boards than the best single router. It would also fail: the gain is 0.",
@@ -108,7 +108,7 @@ for f in ('first/results.jsonl', 'first/held.jsonl'): add(f, lambda r: NAME.get(
 first = list(Q.values())
 for f in ('quspect/qs.jsonl', 'quspect/qs2.jsonl'): add(f, lambda r: 'quspect')
 add('quspect/ham5.jsonl', lambda r: 'quspect-tuned')
-def quantum(title, q, fixed, free, notes): return f'''
+def quantum(title, q, fixed, free, notes, max_s): return f'''
 title = "{title}"
 question = "{q}"
 kind = "score"
@@ -117,7 +117,7 @@ unit = "two-qubit gates"
 planned = 26
 notes = [
   "Task: rewrite a circuit of 9 to 20 qubits for the 156-qubit IBM Heron map with fewer two-qubit gates. 17 circuits were chosen first, 9 were made after our router was frozen.",
-  "About 5 s of search per tool and circuit on one core; the longest run took 14 s, apart from the control with five times the time. ok means a random-state simulation gives the same result within 1e-6.",
+  "About 5 s of search per tool and circuit on one core; the longest run took {max_s} s, apart from the control with five times the time. ok means a random-state simulation gives the same result within 1e-6.",
 {notes}]
 
 [solvers]
@@ -133,5 +133,5 @@ min_gain = 0.10
 min_share = 0.5
 '''
 F = ['qiskit-l3', 'tket', 'tket-then-qiskit', 'tket-pauli-then-qiskit', 'pyzx-then-qiskit']
-dump('quantum-first-try', first, quantum('Quantum circuits, our first try', 'Does our router CAR beat the free compilers we knew about?', 'after these results', F, '  "This is the mistake: one free compiler, quspect, was missing from the list.",\n  "Where our two solvers were worse, the saving counts as 0. Without that rule the mean saving would be 9.9 %. Our own compiler alone would use 5.4 % more gates than the free tools.",\n'))
-dump('quantum-fair', list(Q.values()), quantum('Quantum circuits, with the free tool we had missed', 'Is the gain still there once quspect is in the floor?', 'after the first try, before we knew quspect; written for 20 new circuits, which we never ran', F + ['quspect', 'quspect-tuned'], '  "Where our two solvers were worse, the saving counts as 0. Without that rule they would use 6.2 % more gates than the free tools.",\n  "quspect-tuned: its own public functions chosen by circuit family, run on 6 circuits only, some over 5 s.",\n  "Still missing from the floor: BQSKit and 2QAN. They could only shrink the gain.",\n'))
+dump('quantum-first-try', first, quantum('Quantum circuits, our first try', 'Does our router CAR beat the free compilers we knew about?', 'after these results', F, '  "This is the mistake: one free compiler, quspect, was missing from the list.",\n  "Where our two solvers were worse, the saving counts as 0. Without that rule the mean saving would be 9.9 %. Our own compiler alone would use 5.4 % more gates than the free tools.",\n', '9.5'))
+dump('quantum-fair', list(Q.values()), quantum('Quantum circuits, with the free tool we had missed', 'Is the gain still there once quspect is in the floor?', 'after the first try, before we knew quspect; written for 20 new circuits, which we never ran', F + ['quspect', 'quspect-tuned'], '  "Where our two solvers were worse, the saving counts as 0. Without that rule they would use 6.2 % more gates than the free tools.",\n  "quspect-tuned: its own public functions chosen by circuit family, run on 6 circuits only, all 6 over 5 s (5.4 to 14.4 s).",\n  "Still missing from the floor: BQSKit and 2QAN. They could only shrink the gain.",\n', '14.4'))

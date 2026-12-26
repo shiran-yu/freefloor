@@ -4,7 +4,7 @@
 
 If a free program already does the job, miners will resell it and the subnet pays for copies. Freefloor compares your best solver with *every* free tool on the same tasks, judges the result by a rule you wrote down first, and shows which forgotten tool would have changed your mind.
 
-We first did this check by hand, with scripts, on our own subnet ideas for the 2026 Bittensor Global Hackathon. The answer was to stop. Freefloor is that check as a tool. Our studies are in this repository, judged again by the tool, and they are the demo.
+We first did this check by hand, with scripts, on our own subnet ideas for the 2026 Bittensor Global Hackathon (submitted under Track 2: Developer Tools & Infrastructure). The answer was to stop. Freefloor is that check as a tool. Our studies are in this repository, judged again by the tool, and they are the demo.
 
 ![Without one free setting, 12 boards look open instead of 4](docs/cap.png)
 
@@ -12,7 +12,7 @@ We first did this check by hand, with scripts, on our own subnet ideas for the 2
 
 ## Try it
 
-Python 3.11 or newer. No other packages, no wallet, no TAO, no network.
+Python 3.11 or newer. No other packages, no wallet, no TAO, no network (you can also run `PYTHONPATH=src python3 -m freefloor ...` without installing).
 
 ```bash
 git clone https://github.com/shiran-yu/freefloor && cd freefloor
@@ -31,12 +31,12 @@ Circuit-board routing with a cap on ground-layer track
   without  freerouting-told: 12 -> ROOM   <- would flip the verdict
   without  kicad-routing-tools-told: 5 -> NO ROOM
   skipped  1 partly run: cnlohr_wiflier (a required solver has no line)
-  rule     fixed before any result of the 'told' routers (...)
+  rule     fixed before any result of the 'told' routers (...); no lock file
 ```
 
 `freerouting-told` is the same free router with one setting changed. Had we forgotten it, 12 boards out of 17 would look open and the rule would say ROOM.
 
-`freefloor report studies/* -o report.html` writes the same as a web page ([ours](docs/index.html)).
+`freefloor report studies/boards-ground-cap studies/quantum-first-try studies/quantum-fair studies/boards-as-routed studies/boards-with-clean-up -o report.html` writes the same as a web page (open `docs/index.html` locally in a browser).
 
 ## What we found
 
@@ -104,7 +104,7 @@ Read [LIMITS.md](LIMITS.md). Most important: the verdict is only as good as your
 
 - `src/freefloor/core.py`: loading, verdicts, payout. `cli.py`: commands. `page.py`: the report.
 - `tests/`: 29 tests, `python -m unittest discover -s tests`. They include 800 random studies in which an early verdict must equal the verdict of the full run.
-- `studies/`: rules and raw outcomes. `how/`: the scripts that produced them, as we ran them, with our paths replaced by `WORKDIR`. `make_studies.py` turned the raw rows into the files in `studies/`. They need KiCad, the routers and the compilers; they are evidence, not part of the package.
+- `studies/`: rules and raw outcomes. `how/`: the scripts that produced them, as we ran them, with our paths replaced by `WORKDIR`. `how/make_studies.py` turned the raw rows into the files in `studies/`. They need KiCad, the routers and the compilers; they are evidence, not part of the package.
 
 ## Prior work, licences, AI assistance
 
