@@ -13,6 +13,14 @@ def _need(cond, msg):
         raise StudyError(msg)
 
 
+def _num(v, low, high):
+    """A real number in [low, high]; no bool, NaN, infinity or huge integer."""
+    return type(v) in (int, float) and low <= v <= high
+
+
+TINY, HUGE = 1e-100, 1e100   # results outside this range are refused, so no division can overflow
+
+
 def load(path):
     path = pathlib.Path(path)
     _need((path / "study.toml").is_file(), f"{path}: no study.toml")
@@ -23,21 +31,32 @@ def load(path):
     for key in ("title", "kind", "planned", "solvers", "rule"):
         _need(key in cfg, f"{path}/study.toml: missing '{key}'")
     _need(cfg["kind"] in ("finish", "score"), "kind must be 'finish' or 'score'")
-    _need(isinstance(cfg["planned"], int) and cfg["planned"] > 0, "planned must be a positive number of tasks")
+    _need(type(cfg["planned"]) is int and cfg["planned"] > 0, "planned must be a positive number of tasks")
     s = cfg["solvers"]
     s.setdefault("challengers", []); s.setdefault("optional", []); s.setdefault("controls", {})
-    _need(s.get("free"), "solvers.free must name at least one free tool")
-    _need(cfg["kind"] == "finish" or s["challengers"], "a 'score' study needs solvers.challengers")
-    _need(not set(s["free"]) & set(s["challengers"]), "a solver cannot be both free and a challenger")
-    known = set(s["free"]) | set(s["challengers"]) | set(s["controls"])
-    needed = ("min_open", "min_open_share") if cfg["kind"] == "finish" else ("min_gain", "min_share")
-    for key in needed:
-        _need(isinstance(cfg["rule"].get(key), (int, float)), f"rule.{key} must be a number")
-    for key in ("min_gain", "min_share", "min_open_share"):
-        _need(0 <= cfg["rule"].get(key, 0) <= 1, f"rule.{key} is a share: write 0.1 for 10 %")
-    _need(cfg.get("better", "lower") in ("lower", "higher"), "better must be 'lower' or 'higher'")
-    _need(set(s["controls"].values()) <= known, "each control must name the listed solver that it is compared with")
+    s.setdefault("families", {})
+    named = s.get("free", []) + s["challengers"]
+    _need(s.get("free") and len(set(named)) == len(named), "solvers.free must name at least one free tool, and no solver may be listed twice")
+    known = set(named) | set(s["controls"])
     _need(set(s["optional"]) <= known, "solvers.optional names a solver that is not listed")
+    _need(set(s["free"]) - set(s["optional"]), "at least one free tool must be required, not optional")
+    for c, b in s["controls"].items():
+        _need(b in known, f"control '{c}' is compared with '{b}', which is not listed")
+    _need(all(set(f) < set(s["free"]) for f in s["families"].values()), "each family must be a part of solvers.free")
+    rule = cfg["rule"]
+    if cfg["kind"] == "finish":
+        rule.setdefault("min_open_share", 0.0)
+        _need(type(rule.get("min_open")) is int and 0 < rule["min_open"] <= cfg["planned"], "a 'finish' study needs rule.min_open, a whole number from 1 to planned")
+        _need(("min_solved_share" in rule) == bool(s["challengers"]), "a 'finish' study with challengers needs rule.min_solved_share, the share of the open tasks that they must finish; without challengers leave it out")
+        shares = [k for k in ("min_open_share", "min_solved_share") if k in rule]
+    else:
+        _need(s["challengers"], "a 'score' study needs solvers.challengers")
+        _need(cfg["planned"] > 1, "a 'score' study needs at least 2 planned tasks")
+        _need(_num(rule.get("min_gain"), 1e-9, 1), "rule.min_gain must be a share above 0: write 0.1 for 10 %")
+        shares = ["min_share"]
+    for key in shares:
+        _need(_num(rule.get(key), 0, 1), f"rule.{key} must be a share from 0 to 1: write 0.1 for 10 %")
+    _need(cfg.get("better", "lower") in ("lower", "higher"), "better must be 'lower' or 'higher'")
     rows, file = {}, path / "results.jsonl"
     _need(file.is_file(), f"{path}: no results.jsonl")
     for i, line in enumerate(file.read_text(encoding="utf-8").splitlines(), 1):
@@ -52,7 +71,7 @@ def load(path):
         _need((task, solver) not in rows, f"{file}:{i}: second row for {task} / {solver}")
         v = r.get("value")
         if cfg["kind"] == "score" and ok:
-            _need(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0, f"{file}:{i}: a valid result needs a positive 'value'")
+            _need(_num(v, TINY, HUGE), f"{file}:{i}: a valid result needs a positive 'value'")
         rows[task, solver] = r
     cfg["path"], cfg["rows"] = path, rows
     return cfg
@@ -118,7 +137,7 @@ def _finish(cfg, tasks):
         checks.append(dict(name="share of the open tasks that a challenger finishes", value=len(solved) / k if k else 0, need=q, ok=bool(k) and len(solved) / k >= q - 1e-12, fmt="%"))
         can = can and (len(solved) + left) / max(k + left, 1) >= q - 1e-12
         must = must and len(solved) / (k + left) >= q - 1e-12 if k else False
-    controls = {c: dict(base=b, extra=sum(_solved(cfg, t, [c]) and not _solved(cfg, t, [b]) for t in tasks)) for c, b in s["controls"].items()}
+    controls = {c: dict(base=b, tasks=sum((t, c) in cfg["rows"] for t in tasks), extra=sum(_solved(cfg, t, [c]) and not _solved(cfg, t, [b]) for t in tasks)) for c, b in s["controls"].items()}
     return checks, can, must, dict(open=opened, solved=solved, most_open=k + left, controls=controls,
                                    finished={x: sum(_solved(cfg, t, [x]) for t in tasks) for x in s["free"] + s["challengers"]})
 
@@ -127,21 +146,23 @@ def _score(cfg, tasks):
     s, rule, plan = cfg["solvers"], cfg["rule"], cfg["planned"]; left = plan - len(tasks)
     g = gains(cfg, tasks, s["free"]); v = list(g.values()); mean = _geo(v); big = sum(x >= rule["min_gain"] - 1e-12 for x in v)
     worst = _geo(sorted(v)[:-1]) if len(v) > 1 else 0.0
-    checks = [dict(name="mean saving below the best free result", value=mean, need=rule["min_gain"], ok=mean >= rule["min_gain"] - 1e-12, fmt="%"),
+    word = "saving below" if cfg.get("better", "lower") == "lower" else "gain over"
+    checks = [dict(name=f"mean {word} the best free result", value=mean, need=rule["min_gain"], ok=mean >= rule["min_gain"] - 1e-12, fmt="%"),
               dict(name="the same without the best task", value=worst, need=rule["min_gain"], ok=worst >= rule["min_gain"] - 1e-12, fmt="%"),
               dict(name=f"share of tasks that save {rule['min_gain']:.0%} or more", value=big / len(v) if v else 0, need=rule["min_share"], ok=bool(v) and big / len(v) >= rule["min_share"] - 1e-12, fmt="%")]
     can = left > 0 and (big + left) / max(len(v) + left, 1) >= rule["min_share"] - 1e-12 or all(c["ok"] for c in checks)
     controls = {}
     for c, b in s["controls"].items():
         d = [max(0.0, 1 - _best(cfg, t, [c, b]) / _best(cfg, t, [b])) for t in tasks if _best(cfg, t, [b]) and _best(cfg, t, [c])]
-        controls[c] = dict(base=b, extra=_geo(d))
+        controls[c] = dict(base=b, tasks=len(d), extra=_geo(d))
     return checks, can, left == 0, dict(gains=g, interval=interval(v), controls=controls, no_floor=[t for t in tasks if t not in g])
 
 
 def judge(cfg):
     r = _judge(cfg); s = cfg["solvers"]; r["if_forgotten"] = {}
-    for x in s["free"] if len(s["free"]) > 1 else []:   # what would we have believed without this free tool?
-        less = dict(cfg, solvers=dict(s, free=[y for y in s["free"] if y != x]), tasks=r["task_list"])
+    groups = {x: [x] for x in s["free"]} | {f"{k} (every setting)": v for k, v in s["families"].items()}
+    for x, gone in groups.items() if len(s["free"]) > 1 else []:   # what would we have believed without this free tool?
+        less = dict(cfg, solvers=dict(s, free=[y for y in s["free"] if y not in gone]), tasks=r["task_list"])
         q = _judge(less); r["if_forgotten"][x] = dict(verdict=q["verdict"], value=q["checks"][0]["value"])
     return r
 
@@ -177,11 +198,11 @@ def lock_state(cfg):
 
 def _check_round(rnd):
     uid = lambda u: type(u) is int and 0 <= u <= 65535
-    pos = lambda v: type(v) in (int, float) and 0 < v < math.inf
+    pos = lambda v: _num(v, TINY, HUGE)
     _need(isinstance(rnd, dict) and uid(rnd.get("owner_uid")), "a round needs 'owner_uid', a whole number from 0")
     _need(rnd.get("better", "lower") in ("lower", "higher"), "'better' must be \"lower\" or \"higher\"")
     g = rnd.get("min_gain", 0.0)
-    _need(type(g) in (int, float) and 0 <= g < 1, "'min_gain' must be from 0 up to 1")
+    _need(_num(g, 0, 0.999), "'min_gain' must be from 0 up to 1")
     _need(isinstance(rnd.get("tasks"), list) and rnd["tasks"], "a round needs a list of 'tasks'")
     seen = set()
     for t in rnd["tasks"]:
@@ -192,11 +213,14 @@ def _check_round(rnd):
         _need(isinstance(t.get("entries"), list), f"{n}: 'entries' must be a list")
         for e in t["entries"]:
             _need(isinstance(e, dict) and uid(e.get("uid")) and type(e.get("ok")) is bool, f"{n}: each entry needs a 'uid' and 'ok' true or false")
+            _need(e["uid"] != rnd["owner_uid"], f"{n}: the owner UID cannot be a miner")
             _need(not e["ok"] or pos(e.get("value")), f"{n}: a valid entry needs a 'value' above 0")
 
 
 def pay(rnd):
-    """Turn the same floor into validator weights: a task pays its best valid entry only if that beats the floor; the rest goes to the owner UID."""
+    """Turn the same floor into validator weights: a task pays its best valid entry only if that beats the floor; the rest goes to the owner UID.
+
+    A tie goes to the entry listed first, so list entries in the order they were sealed: a copy then earns nothing."""
     _check_round(rnd)
     lower, need, W = rnd.get("better", "lower") == "lower", rnd.get("min_gain", 0.0), 65535
     owner, tasks = rnd["owner_uid"], rnd["tasks"]
@@ -206,10 +230,11 @@ def pay(rnd):
         if not good:
             why.append((t["task"], None, "no valid entry")); continue
         e, f = min(good)[2], t["floor"]
-        _need(e["uid"] != owner, "the owner UID cannot be paid as a miner")
-        if f is not None and (1 - e["value"] / f if lower else 1 - f / e["value"]) < max(need, 1e-12):
+        if f is not None and (1 - e["value"] / f if lower else 1 - f / e["value"]) < max(need - 1e-12, 1e-12):
             why.append((t["task"], None, "does not beat the free floor")); continue
         won[e["uid"]] = won.get(e["uid"], 0) + t["size"]; why.append((t["task"], e["uid"], "paid"))
     w = {u: W * x // total for u, x in sorted(won.items())}
+    why = [(t, u, x if u is None or w[u] else "won, but the share rounds to zero") for t, u, x in why]
+    w = {u: x for u, x in w.items() if x}
     w[owner] = W - sum(w.values())
     return dict(uids=list(w), weights=list(w.values()), why=why)

@@ -35,12 +35,17 @@ def chart(r):
 def section(r):
     checks = "".join(f"<tr><td>{e(c['name'])}</td><td>{num(c['value'], c['fmt'])}</td><td>{num(c['need'], c['fmt'])}</td><td>{'pass' if c['ok'] else 'fail'}</td></tr>" for c in r["checks"])
     tools = "".join(f"<tr><td>without {e(x)}</td><td>{num(q['value'], r['checks'][0]['fmt'])}</td><td></td><td>{q['verdict']}</td></tr>" for x, q in r["if_forgotten"].items())
-    ctl = "".join(f"<li>Control: {e(c)} adds {num(d['extra'], 'n' if r['kind'] == 'finish' else '%')} over {e(d['base'])}.</li>" for c, d in r["controls"].items())
+    ctl = "".join(f"<li>Control: {e(c)} adds {num(d['extra'], 'n' if r['kind'] == 'finish' else '%')} over {e(d['base'])} on {d['tasks']} tasks.</li>" for c, d in r["controls"].items())
     failed = "; ".join(f"{c['name']} is {num(c['value'], c['fmt'])}, needs {num(c['need'], c['fmt'])}" for c in r["checks"] if not c["ok"])
     flip = [x for x, q in r["if_forgotten"].items() if q["verdict"].startswith("NO") != r["verdict"].startswith("NO")]
     lesson = f"<p>Forget {' or '.join(map(e, flip))} and the verdict flips.</p>" if flip else ""
+    if r.get("interval"):
+        lesson += f"<p class=n>95 % bootstrap range over tasks: {r['interval'][0]:.1%} to {r['interval'][1]:.1%}.</p>"
+    if r.get("no_floor"):
+        lesson += f"<p class=n>No free tool finishes {len(r['no_floor'])} tasks; they are left out of the savings.</p>"
+    warn = '<p class=v><i class="b">&#9888;</i>The rule was changed after it was locked. This verdict does not count.</p>' if r["lock"].startswith("BROKEN") else ""
     bound = f" At most {r['most_open']} tasks can end up open." if r["kind"] == "finish" and r["tasks"] < r["planned"] else ""
-    return (f"<section><h2>{e(r['title'])}</h2><p class=q>{e(r.get('question', ''))}</p><p class=v>{mark(r['verdict'])}{r['verdict']}</p><p class=n>{r['tasks']} of {r['planned']} planned tasks run.{bound}{' Not met: ' + e(failed) + '.' if failed else ''}</p>{lesson}"
+    return (f"<section><h2>{e(r['title'])}</h2><p class=q>{e(r.get('question', ''))}</p>{warn}<p class=v>{mark(r['verdict'])}{r['verdict']}</p><p class=n>{r['tasks']} of {r['planned']} planned tasks run.{bound}{' Not met: ' + e(failed) + '.' if failed else ''}</p>{lesson}"
             f"{chart(r) if r['if_forgotten'] else ''}<details><summary>Rule, numbers and limits</summary><table><tr><th>Check</th><th>Measured</th><th>Needed</th><th>Result</th></tr>{checks}{tools}</table>"
             f"<ul><li>Rule fixed {e(r['rule_fixed'])}. {e(r['lock'][0].upper() + r['lock'][1:])}.</li>{ctl}{''.join(f'<li>{e(n)}</li>' for n in r['notes'])}</ul></details></section>")
 

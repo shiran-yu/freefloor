@@ -47,15 +47,15 @@ Without one setting of a free router, 12 boards look open.
 We would have started building.
 
 13
-00:00:39,900 --> 00:00:42,320
-It happened again with quantum circuits.
+00:00:39,900 --> 00:00:42,040
+Quantum circuits were a close call.
 
 14
-00:00:42,320 --> 00:00:45,160
+00:00:42,040 --> 00:00:44,920
 Our own compiler saved almost 13%.
 
 15
-00:00:45,160 --> 00:00:50,050
+00:00:44,920 --> 00:00:49,880
 Then we found a free compiler we had missed, and 2.5% was left.
 
 16

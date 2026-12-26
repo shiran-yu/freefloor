@@ -15,6 +15,7 @@ notes = [
 free = ["qiskit-l3", "tket", "tket-then-qiskit", "tket-pauli-then-qiskit", "pyzx-then-qiskit", "quspect", "quspect-tuned"]
 challengers = ["car", "tket-pauli-then-car"]
 optional = ["tket", "tket-pauli-then-car", "quspect-tuned"]
+families = { "quspect" = ["quspect", "quspect-tuned"] }
 controls = { "qiskit-l3-5x-time" = "qiskit-l3" }
 
 [rule]

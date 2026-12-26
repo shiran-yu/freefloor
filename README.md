@@ -30,6 +30,7 @@ Circuit-board routing with a cap on ground-layer track
   without  kicad-routing-tools: 4 -> NO ROOM
   without  freerouting-told: 12 -> ROOM   <- would flip the verdict
   without  kicad-routing-tools-told: 5 -> NO ROOM
+  rule     fixed before any result of the 'told' routers (...)
 ```
 
 `freerouting-told` is the same free router with one setting changed. Had we forgotten it, we would have seen 12 open boards out of 17 and started building.
@@ -41,28 +42,36 @@ Circuit-board routing with a cap on ground-layer track
 | Our idea | Looked like | With every free tool we know | Verdict |
 |---|---|---|---|
 | Miners finish circuit boards, with a cap on ground-layer track | 12 of 17 boards open without one router setting | 4 of 17 open, 8 of 21 at most; 10 needed | NO ROOM |
-| Miners shrink quantum circuits | 12.7 % fewer gates than the free compilers we first listed | 2.5 % once the free compiler quspect is counted; 10 % needed | NO ROOM |
+| Miners shrink quantum circuits | 12.7 % fewer gates than the free compilers we first listed. One check failed even then: 46 % of the circuits saved 10 %, 50 % needed | 2.5 % once the free compiler quspect is counted; 10 % needed | NO ROOM |
 | Miners finish boards Freerouting cannot | 13 of 26 boards open | KiCadRoutingTools finishes 0 of those 13, a hybrid of both 0 of the 9 we tried; one third needed. A short clean-up script leaves 2 of 26 open | NO ROOM SO FAR (26 of 52 boards run) |
 
-In each case a well set-up free program took most of the gain. We do not claim this holds for other commodities; that is what the tool is for.
+In the first two cases a well set-up free program took most of the gain. In the third, our challengers had nothing to add. We do not claim this holds for other commodities; that is what the tool is for.
 
 ## Use it on your idea
 
 ```bash
-freefloor init my-idea      # writes my-idea/study.toml
+freefloor init my-idea      # writes my-idea/study.toml; add --kind finish to count open tasks
 #   list every free tool, your own solvers, how many tasks you will run, and the bar
 freefloor lock my-idea      # fingerprint the rule before you have results
 #   append one line per task and solver to my-idea/results.jsonl
 freefloor check my-idea     # exit code 0 room, 1 no room, 3 not decided yet, 2 error
 ```
 
-A result line: `{"task": "circuit-7", "solver": "qiskit", "ok": true, "value": 181}`. Your own checker decides `ok`; Freefloor never runs solvers.
+`results.jsonl` holds one line per task and solver:
 
-- **Two kinds of study.** `score`: how far do challengers get below the best free value? `finish`: how many tasks can no free tool finish?
+```json
+{"task": "circuit-7", "solver": "free-tool-a", "ok": true, "value": 181}
+{"task": "circuit-7", "solver": "free-tool-b", "ok": false}
+{"task": "circuit-7", "solver": "my-miner", "ok": true, "value": 176}
+```
+
+A failed run needs no `value`; it still needs its line. A task counts once every required solver has one. Your own checker decides `ok`; Freefloor never runs solvers.
+
+- **Two kinds of study.** `score`: how far do challengers get below the best free value? If higher is better, a saving of 10 % means that the free value is 10 % below the challenger's. `finish`: how many tasks can no free tool finish, and do challengers finish them?
 - **It says when you can stop.** ROOM or NO ROOM before the end means the tasks still to run cannot change it. Otherwise it says SO FAR.
 - **One lucky task is not room.** The mean must also hold without the best task.
 - **Partly run tasks never count.**
-- **A rule changed after `lock` is reported as BROKEN.**
+- **A rule changed after `lock` voids the verdict**: a warning and exit code 2.
 - **Controls** show whether a gain is only more compute or another seed.
 
 ## The same floor as a validator's pay rule
@@ -73,7 +82,9 @@ If there is room, pay only for it. `freefloor pay round.json` gives each task's 
 freefloor pay examples/round.json   # {"uids": [7, 9, 0], "weights": [20479, 10922, 34134], ...}
 ```
 
-The lists fit the `uids` and `weights` arguments of `SetWeights` in the Bittensor SDK (signature read in 11.3.17). We tested the arithmetic, not a submission on chain. Whether the owner's share is burned depends on your subnet's settings.
+In a round file, each task has a `size` (its share of the reward), a `floor` (the best free value, or `null` if no free tool finishes it) and `entries` with `uid`, `ok` and `value`. List entries in the order they were sealed: a tie goes to the first, so a copy earns nothing.
+
+The lists go straight into `SetWeights` of the Bittensor SDK. [`examples/localnet.py`](examples/localnet.py) does that on a local chain with SDK 11.3.17: it creates a subnet, registers three miners, sends the weights and reads them back. [Our run](docs/localnet.txt) ends with the same shares on chain. We have not used it on testnet or mainnet. Whether the owner's share is burned depends on your subnet's settings.
 
 ## Limits
 
@@ -82,7 +93,7 @@ Read [LIMITS.md](LIMITS.md). Most important: the verdict is only as good as your
 ## How it is built
 
 - `src/freefloor/core.py`: loading, verdicts, payout. `cli.py`: commands. `page.py`: the report.
-- `tests/`: 19 tests, `python -m unittest discover -s tests`. They include 300 random studies in which an early verdict must equal the verdict of the full run.
+- `tests/`: 24 tests, `python -m unittest discover -s tests`. They include 300 random studies in which an early verdict must equal the verdict of the full run.
 - `studies/`: rules and raw outcomes. `how/`: the scripts that produced them, as we ran them, with our paths replaced by `WORKDIR`. They need KiCad, the routers and the compilers; they are evidence, not part of the package.
 
 ## Prior work, licences, AI assistance
